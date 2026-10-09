@@ -227,7 +227,7 @@ public abstract class FunctionField<E extends @Nullable Object> extends Field<E>
 
 	// just to make sure the result is a FunctionField
 	@Override public abstract FunctionField<E> toFinal();
-	@Override public abstract FunctionField<E> optional();
+	@Override public abstract FunctionField<@Nullable E> optional();
 
 	public abstract FunctionField<E> copy();
 

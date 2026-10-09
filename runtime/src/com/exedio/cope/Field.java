@@ -27,6 +27,8 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.function.Consumer;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An {@code field} represents a persistently
@@ -36,8 +38,9 @@ import java.util.function.Consumer;
  *
  * @author Ralf Wiebicke
  */
+@NullMarked
 @WrapFeature
-public abstract class Field<E> extends AbstractFeature implements Settable<E>
+public abstract class Field<E extends @Nullable Object> extends AbstractFeature implements Settable<E>
 {
 	@Serial
 	private static final long serialVersionUID = 1l;
@@ -72,7 +75,7 @@ public abstract class Field<E> extends AbstractFeature implements Settable<E>
 	 * @see #isMandatory()
 	 * @see #mandatory()
 	 */
-	public abstract Field<E> optional();
+	public abstract Field<@Nullable E> optional();
 
 	/**
 	 * Returns a new Field,
@@ -164,7 +167,7 @@ public abstract class Field<E> extends AbstractFeature implements Settable<E>
 	 * and throws the exception specified there.
 	 * @throws ConstraintViolationException if {@code value} does not satisfy constraints.
 	 */
-	final void check(final Object value, final Item exceptionItem)
+	final void check(final @Nullable Object value, final @Nullable Item exceptionItem)
 	{
 		if(value == null)
 		{
@@ -193,7 +196,7 @@ public abstract class Field<E> extends AbstractFeature implements Settable<E>
 	 * @param value used in subclasses
 	 * @param exceptionItem used in subclasses
 	 */
-	void checkNotNull(final E value, final Item exceptionItem)
+	void checkNotNull(final E value, final @Nullable Item exceptionItem)
 		throws
 			StringLengthViolationException
 	{
@@ -205,17 +208,18 @@ public abstract class Field<E> extends AbstractFeature implements Settable<E>
 		action.accept(this);
 	}
 
-	public FieldValidator<E> getValidator()
+	public @Nullable FieldValidator<E> getValidator()
 	{
 		return null;
 	}
 
 	// second initialization phase ---------------------------------------------------
 
-	private Column column;
+	private @Nullable Column column;
 
 	final void connect(final Table table, final Connect connect, final ModelMetrics metrics)
 	{
+		//noinspection ConstantValue OK: redundant check
 		if(table==null)
 			throw new NullPointerException();
 		if(column!=null)
