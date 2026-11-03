@@ -148,11 +148,14 @@ public final class TypesBound
 		return o;
 	}
 
-	public static SortedMap<? extends Feature, Field> getFeatures(final Class<?> clazz)
+	public static SortedMap<? extends Feature, Field> getFeatures(final Class<?> javaClass)
 	{
 		final TreeMap<AbstractFeature, Field> result = new TreeMap<>(INSTANTIATION_COMPARATOR);
 		try
 		{
+			Class<?> clazz = javaClass;
+			do
+			{
 			for(final Field field : clazz.getDeclaredFields())
 			{
 				if(field.isSynthetic())
@@ -176,10 +179,14 @@ public final class TypesBound
 								" is same as #" + duplicate.getName());
 				}
 			}
+
+				clazz = clazz.getSuperclass();
+			}
+			while(clazz.isAnnotationPresent(CopeNoType.class));
 		}
 		catch(final IllegalAccessException e)
 		{
-			throw new RuntimeException(clazz.getName(), e);
+			throw new RuntimeException(javaClass.getName(), e);
 		}
 		return unmodifiableSortedMap(result);
 	}

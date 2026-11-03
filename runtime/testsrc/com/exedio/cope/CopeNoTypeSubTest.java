@@ -21,7 +21,6 @@ package com.exedio.cope;
 import static com.exedio.cope.tojunit.Assert.assertFails;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.exedio.cope.instrument.WrapperIgnore;
 import com.exedio.cope.instrument.WrapperType;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -41,16 +40,17 @@ public class CopeNoTypeSubTest extends TestWithEnvironment
 		assertEquals(MyType.TYPE, TypesBound.forClass(MyType.class));
 		assertFails(() -> TypesBound.forClass(NoType.class), IllegalArgumentException.class, "there is no type for class " + NoType.class.getName());
 		assertEquals(List.of(SuperType.superField), SuperType.TYPE.getDeclaredFields());
-		assertEquals(List.of(MyType.field), MyType.TYPE.getDeclaredFields());
+		assertEquals(List.of(NoType.fieldNoType, MyType.field), MyType.TYPE.getDeclaredFields());
 		assertEquals(List.of(SuperType.superField), SuperType.TYPE.getFields());
-		assertEquals(List.of(SuperType.superField, MyType.field), MyType.TYPE.getFields());
+		assertEquals(List.of(SuperType.superField, NoType.fieldNoType, MyType.field), MyType.TYPE.getFields());
 		assertEquals(SuperType.TYPE, SuperType.superField.getType());
 		assertEquals(MyType.TYPE, MyType.field.getType());
-		assertFails(NoType.fieldNoType::getType, IllegalStateException.class, "feature not mounted"); // TODO should work
-		assertFails(NoType.fieldNoType::getName, IllegalStateException.class, "feature not mounted"); // TODO should work
+		assertEquals(MyType.TYPE, NoType.fieldNoType.getType());
+		assertEquals("fieldNoType", NoType.fieldNoType.getName());
 
-		final var item = new MyType("oneSuper", "one");
+		final var item = new MyType("oneSuper", "oneNoType", "one");
 		assertEquals("oneSuper", item.getSuperField());
+		assertEquals("oneNoType", item.getFieldNoType());
 		assertEquals("one", item.getField());
 		assertEquals(List.of(item), SuperType.TYPE.search(SuperType.superField.is("oneSuper")));
 		assertEquals(List.of(item), MyType.TYPE.search(MyType.field.is("one")));
@@ -117,11 +117,28 @@ public class CopeNoTypeSubTest extends TestWithEnvironment
 	@SuppressWarnings("AbstractClassExtendsConcreteClass") // OK: testing that particular scenario
 	private abstract static class NoType extends SuperType
 	{
-		@WrapperIgnore
 		static final StringField fieldNoType = new StringField();
 
 		@com.exedio.cope.instrument.Generated
 		protected NoType(final com.exedio.cope.SetValue<?>... setValues){super(setValues);}
+
+		@com.exedio.cope.instrument.Generated
+		@java.lang.SuppressWarnings({"RedundantSuppression","TypeParameterExtendsFinalClass","UnnecessarilyQualifiedStaticUsage"})
+		@javax.annotation.Nonnull
+		final java.lang.String getFieldNoType()
+		{
+			return NoType.fieldNoType.get(this);
+		}
+
+		@com.exedio.cope.instrument.Generated
+		@java.lang.SuppressWarnings({"RedundantSuppression","TypeParameterExtendsFinalClass","UnnecessarilyQualifiedStaticUsage"})
+		final void setFieldNoType(@javax.annotation.Nonnull final java.lang.String fieldNoType)
+				throws
+					com.exedio.cope.MandatoryViolationException,
+					com.exedio.cope.StringLengthViolationException
+		{
+			NoType.fieldNoType.set(this,fieldNoType);
+		}
 
 		@com.exedio.cope.instrument.Generated
 		@java.io.Serial
@@ -140,6 +157,7 @@ public class CopeNoTypeSubTest extends TestWithEnvironment
 		@java.lang.SuppressWarnings({"RedundantSuppression","TypeParameterExtendsFinalClass","UnnecessarilyQualifiedInnerClassAccess"})
 		private MyType(
 					@javax.annotation.Nonnull final java.lang.String superField,
+					@javax.annotation.Nonnull final java.lang.String fieldNoType,
 					@javax.annotation.Nonnull final java.lang.String field)
 				throws
 					com.exedio.cope.MandatoryViolationException,
@@ -147,6 +165,7 @@ public class CopeNoTypeSubTest extends TestWithEnvironment
 		{
 			this(new com.exedio.cope.SetValue<?>[]{
 				com.exedio.cope.SetValue.map(com.exedio.cope.CopeNoTypeSubTest.SuperType.superField,superField),
+				com.exedio.cope.SetValue.map(com.exedio.cope.CopeNoTypeSubTest.NoType.fieldNoType,fieldNoType),
 				com.exedio.cope.SetValue.map(MyType.field,field),
 			});
 		}
