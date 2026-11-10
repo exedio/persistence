@@ -55,6 +55,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -82,6 +83,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		assertEquals(asList(
 				"root",
 				"content",
@@ -205,6 +207,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		assertEquals(asList(
 						"root",
 						"content",
@@ -320,6 +323,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		assertEquals(
 				asList("root", "content", "writable", "directory", "directory.length"),
 				p.getFields().stream().map(Field::getKey).toList());
@@ -417,6 +421,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		final Callable<?> rootExists = requireNonNull(probes(p).get("root.Exists"));
 		final Callable<?> contExists = requireNonNull(probes(p).get("content.Exists"));
 		assertFails(
@@ -448,6 +453,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		final Callable<?> rootExists = requireNonNull(probes(p).get("root.Exists"));
 		final Callable<?> contExists = requireNonNull(probes(p).get("content.Exists"));
 		assertFails(
@@ -481,6 +487,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		final Callable<?> tempExists = requireNonNull(probes(p).get("temp.Exists"));
 		assertFails(
 				tempExists::call,
@@ -510,6 +517,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		final Callable<?> tempExists = requireNonNull(probes(p).get("temp.Exists"));
 		assertFails(
 				tempExists::call,
@@ -547,6 +555,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		assertNull(p.directory);
 		final Callable<?> dirs = requireNonNull(probes(p).get("directory.Premised"));
 		assertFails(
@@ -564,6 +573,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		assertEquals(false, p.directory.premised);
 		final Callable<?> dirs = requireNonNull(probes(p).get("directory.Premised"));
 		assertFails(
@@ -582,6 +592,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		assertEquals(false, p.directory.premised);
 		final Callable<?> dirs = requireNonNull(probes(p).get("directory.Premised"));
 		assertFails(
@@ -612,6 +623,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		assertEquals(1, p.directory.length);
 		assertEquals(true, p.directory.premised);
 		final Callable<?> dirs = requireNonNull(probes(p).get("directory.Premised"));
@@ -648,6 +660,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		assertEquals(1, p.directory.length);
 		assertEquals(true, p.directory.premised);
 		final Callable<?> dirs = requireNonNull(probes(p).get("directory.Premised"));
@@ -685,6 +698,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		assertEquals(2, p.directory.length);
 		assertEquals(true, p.directory.premised);
 		final Callable<?> dirs = requireNonNull(probes(p).get("directory.Premised"));
@@ -728,6 +742,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		assertEquals(3, p.directory.length);
 		assertEquals(true, p.directory.premised);
 		final Callable<?> dirs = requireNonNull(probes(p).get("directory.Premised"));
@@ -774,7 +789,9 @@ public class VaultFileServicePropertiesProbeTest
 
 	private static void iterate(final Properties.Source source, final List<String> expected)
 	{
-		final Iterator<String> iterator = new VaultDirectory.Properties(source, true).iterator();
+		final var p = new VaultDirectory.Properties(source, true);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
+		final Iterator<String> iterator = p.iterator();
 		final ArrayList<String> actual = new ArrayList<>();
 		iterator.forEachRemaining(actual::add);
 		assertEquals(expected, actual);
@@ -799,6 +816,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		assertEquals(true, p.directory.premised);
 		final Map<String,Callable<?>> probes = probes(p);
 		final Callable<?> moveFile   = probes.get("AtomicMove");
@@ -832,6 +850,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		final Map<String,Callable<?>> probes = probes(p);
 		final Callable<?> groupd = probes.get("directory.PosixGroup");
 		final Callable<?> groupf = probes.get("PosixGroup");
@@ -854,6 +873,7 @@ public class VaultFileServicePropertiesProbeTest
 				));
 
 		final Props p = new Props(source);
+		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
 		final Map<String,Callable<?>> probes = probes(p);
 		final Callable<?> groupd = probes.get("directory.PosixGroup");
 		final Callable<?> groupf = probes.get("PosixGroup");
