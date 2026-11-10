@@ -31,6 +31,7 @@ import com.exedio.cope.vault.VaultProperties;
 import com.exedio.filevault.VaultFileService.Props;
 import java.nio.file.Paths;
 import java.util.Properties;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 public class VaultFileServiceErrorTest
@@ -45,6 +46,7 @@ public class VaultFileServiceErrorTest
 		source.setProperty("service.temp", "t");
 
 		final BucketProperties properties = BucketProperties.create("myBucketKey", true, Sources.view(source, "DESC"));
+		assertEquals(Set.of(), properties.getOrphanedKeys(), "orphanedKeys");
 		assertEquals(asList(
 				"algorithm",
 				"service",
@@ -81,6 +83,7 @@ public class VaultFileServiceErrorTest
 		source.setProperty("service.writable", "false");
 
 		final BucketProperties properties = BucketProperties.create("myBucketKey", true, Sources.view(source, "DESC"));
+		assertEquals(Set.of(), properties.getOrphanedKeys(), "orphanedKeys");
 		assertEquals(asList(
 				"algorithm",
 				"service",
