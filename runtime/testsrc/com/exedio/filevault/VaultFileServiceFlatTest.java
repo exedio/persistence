@@ -59,7 +59,7 @@ public class VaultFileServiceFlatTest extends AbstractVaultFileServiceTest
 	@Test void directoryStructure()
 	{
 		final File root = getRoot();
-		final File temp = new File(root, ".tempVaultFileService");
+		final File temp = new File(root, ".stagingVaultFileService");
 		assertTrue(temp.isDirectory());
 
 		final File d = new File(root, "abcd");

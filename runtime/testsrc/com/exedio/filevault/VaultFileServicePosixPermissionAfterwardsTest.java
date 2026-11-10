@@ -88,7 +88,7 @@ public class VaultFileServicePosixPermissionAfterwardsTest extends AbstractVault
 	@Test void directoryStructure() throws IOException
 	{
 		final File root = getRoot();
-		final File temp = new File(root, ".tempVaultFileService");
+		final File temp = new File(root, ".stagingVaultFileService");
 		assertTrue(temp.isDirectory());
 
 		final File abc = new File(root, "abc");
@@ -179,7 +179,7 @@ public class VaultFileServicePosixPermissionAfterwardsTest extends AbstractVault
 	@Test void raceConditionPutDirectoryEmpty(final CreateDirectoryIfNotExistsPrelude prelude) throws IOException
 	{
 		final File root = getRoot();
-		final File temp = new File(root, ".tempVaultFileService");
+		final File temp = new File(root, ".stagingVaultFileService");
 		assertTrue(temp.isDirectory());
 
 		final File abc = new File(root, "abc");
@@ -223,7 +223,7 @@ public class VaultFileServicePosixPermissionAfterwardsTest extends AbstractVault
 	@Test void raceConditionPutDirectoryNonEmpty(final CreateDirectoryIfNotExistsPrelude prelude) throws IOException
 	{
 		final File root = getRoot();
-		final File temp = new File(root, ".tempVaultFileService");
+		final File temp = new File(root, ".stagingVaultFileService");
 		assertTrue(temp.isDirectory());
 
 		final File abc = new File(root, "abc");

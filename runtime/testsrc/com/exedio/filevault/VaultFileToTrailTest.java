@@ -138,7 +138,7 @@ public class VaultFileToTrailTest
 					new HashSet<>(outLines.subList(HEADER_END, outLines.size())));
 
 			assertEquals(Set.of(
-					"Skipping non-hex directory " + root.toAbsolutePath() + separator + ".tempVaultFileService",
+					"Skipping non-hex directory " + root.toAbsolutePath() + separator + ".stagingVaultFileService",
 					"Skipping empty file " + root.toAbsolutePath() + separator + "d41" + separator + "d8cd98f00b204e9800998ecf8427e",
 					"Skipping non-hex file " + skippedFile.toAbsolutePath(),
 					"Skipped contract probes: 1"),
@@ -233,7 +233,7 @@ public class VaultFileToTrailTest
 					new HashSet<>(outLines.subList(HEADER_END, outLines.size())));
 
 			assertEquals(Set.of(
-					"Skipping non-hex directory " + root.toAbsolutePath() + separator + ".tempVaultFileService",
+					"Skipping non-hex directory " + root.toAbsolutePath() + separator + ".stagingVaultFileService",
 					"Skipped contract probes: 1"),
 					new HashSet<>(readAllLines(err)));
 		}

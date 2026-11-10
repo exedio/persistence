@@ -127,7 +127,7 @@ public abstract class VaultHttpServiceTest extends VaultServiceTest
 		flushDir();
 		createDirectoryIfNotExists(DIR); // may exist already, because flushDir does not delete it
 		createDirectoryIfNotExists(DIR.resolve(CONTENT_DIR)); // may exist already, because flushDir does not delete it
-		createDirectory(DIR.resolve(".tempVaultFileService"));
+		createDirectory(DIR.resolve(".stagingVaultFileService"));
 	}
 
 	private static void createDirectoryIfNotExists(final Path dir) throws IOException

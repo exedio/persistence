@@ -76,7 +76,7 @@ public class VaultFileServicePropertiesProbeTest
 	@Test void probe() throws Exception
 	{
 		final File root = new File(sandbox, "VaultFileServicePropertiesProbeTest");
-		final File temp = new File(root, ".tempVaultFileService");
+		final File temp = new File(root, ".stagingVaultFileService");
 		final Source source =
 				describe("DESC", cascade(
 						single("root", root)
@@ -199,7 +199,7 @@ public class VaultFileServicePropertiesProbeTest
 	{
 		final File root = new File(sandbox, "VaultFileServicePropertiesProbeTest");
 		final File cont = new File(root, "mycontentdir");
-		final File temp = new File(root, ".tempVaultFileService");
+		final File temp = new File(root, ".stagingVaultFileService");
 		final Source source =
 				describe("DESC", cascade(
 						single("root", root),
@@ -480,7 +480,7 @@ public class VaultFileServicePropertiesProbeTest
 	@Test void probeTempRegularFile() throws Exception
 	{
 		final File root = new File(sandbox, "VaultFileServicePropertiesProbeTest");
-		final File temp = new File(root, ".tempVaultFileService");
+		final File temp = new File(root, ".stagingVaultFileService");
 		final Source source =
 				describe("DESC", cascade(
 						single("root", root)
@@ -510,7 +510,7 @@ public class VaultFileServicePropertiesProbeTest
 	@Test void probeTempNotWritable() throws Exception
 	{
 		final File root = new File(sandbox, "VaultFileServicePropertiesProbeTest");
-		final File temp = new File(root, ".tempVaultFileService");
+		final File temp = new File(root, ".stagingVaultFileService");
 		final Source source =
 				describe("DESC", cascade(
 						single("root", root)
