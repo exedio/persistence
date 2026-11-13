@@ -114,8 +114,8 @@ public class VaultFileServicePropertiesProbeTest
 				"directory.AtomicMove",
 				"directory.AtomicMoveEmpty",
 				"directory.PosixGroup",
-				"temp.Exists",
-				"temp.Store"),
+				"staging.Exists",
+				"staging.Store"),
 				new ArrayList<>(probes.keySet()));
 
 		final Callable<?> groupd     = probes.get("directory.PosixGroup");
@@ -123,8 +123,8 @@ public class VaultFileServicePropertiesProbeTest
 		final Callable<?> rootExists = probes.get("root.Exists");
 		final Callable<?> rootFree   = probes.get("root.Free");
 		final Callable<?> contExists = probes.get("content.Exists");
-		final Callable<?> tempExists = probes.get("temp.Exists");
-		final Callable<?> tempStore  = probes.get("temp.Store");
+		final Callable<?> tempExists = probes.get("staging.Exists");
+		final Callable<?> tempStore  = probes.get("staging.Store");
 		final Callable<?> moveFile   = probes.get("AtomicMove");
 		final Callable<?> moveDir    = probes.get("directory.AtomicMove");
 		final Callable<?> moveDirE   = probes.get("directory.AtomicMoveEmpty");
@@ -238,15 +238,15 @@ public class VaultFileServicePropertiesProbeTest
 						"directory.AtomicMove",
 						"directory.AtomicMoveEmpty",
 						"directory.PosixGroup",
-						"temp.Exists",
-						"temp.Store"),
+						"staging.Exists",
+						"staging.Store"),
 				new ArrayList<>(probes.keySet()));
 
 		final Callable<?> rootExists = probes.get("root.Exists");
 		final Callable<?> rootFree   = probes.get("root.Free");
 		final Callable<?> contExists = probes.get("content.Exists");
-		final Callable<?> tempExists = probes.get("temp.Exists");
-		final Callable<?> tempStore  = probes.get("temp.Store");
+		final Callable<?> tempExists = probes.get("staging.Exists");
+		final Callable<?> tempStore  = probes.get("staging.Store");
 
 		assertFails(
 				rootExists::call,
@@ -344,16 +344,16 @@ public class VaultFileServicePropertiesProbeTest
 				"directory.AtomicMove",
 				"directory.AtomicMoveEmpty",
 				"directory.PosixGroup",
-				"temp.Exists",
-				"temp.Store"),
+				"staging.Exists",
+				"staging.Store"),
 				new ArrayList<>(probes.keySet()));
 		final Callable<?> groupd     = probes.get("directory.PosixGroup");
 		final Callable<?> groupf     = probes.get("PosixGroup");
 		final Callable<?> rootExists = probes.get("root.Exists");
 		final Callable<?> rootFree   = probes.get("root.Free");
 		final Callable<?> contExists = probes.get("content.Exists");
-		final Callable<?> tempExists = probes.get("temp.Exists");
-		final Callable<?> tempStore  = probes.get("temp.Store");
+		final Callable<?> tempExists = probes.get("staging.Exists");
+		final Callable<?> tempStore  = probes.get("staging.Store");
 		final Callable<?> moveFile   = probes.get("AtomicMove");
 		final Callable<?> moveDir    = probes.get("directory.AtomicMove");
 		final Callable<?> moveDirE   = probes.get("directory.AtomicMoveEmpty");
@@ -488,7 +488,7 @@ public class VaultFileServicePropertiesProbeTest
 
 		final Props p = new Props(source);
 		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
-		final Callable<?> tempExists = requireNonNull(probes(p).get("temp.Exists"));
+		final Callable<?> tempExists = requireNonNull(probes(p).get("staging.Exists"));
 		assertFails(
 				tempExists::call,
 				IllegalArgumentException.class,
@@ -518,7 +518,7 @@ public class VaultFileServicePropertiesProbeTest
 
 		final Props p = new Props(source);
 		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
-		final Callable<?> tempExists = requireNonNull(probes(p).get("temp.Exists"));
+		final Callable<?> tempExists = requireNonNull(probes(p).get("staging.Exists"));
 		assertFails(
 				tempExists::call,
 				IllegalArgumentException.class,

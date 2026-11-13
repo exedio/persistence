@@ -431,7 +431,7 @@ public final class VaultFileService implements VaultService
 			return lookupGroup(root, group);
 		}
 
-		@Probe(name="temp.Exists", order=510)
+		@Probe(name="staging.Exists", order=510)
 		private Path probeStagingExists() throws ProbeAbortedException
 		{
 			return probeDirectoryExists(stagingDirForProbe());
@@ -459,7 +459,7 @@ public final class VaultFileService implements VaultService
 			return absolute;
 		}
 
-		@Probe(name="temp.Store", order=520)
+		@Probe(name="staging.Store", order=520)
 		private FileStore probeStagingStore() throws ProbeAbortedException, IOException
 		{
 			final Path stagingDir = stagingDirForProbe();
