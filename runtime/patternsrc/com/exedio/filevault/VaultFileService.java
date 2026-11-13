@@ -469,7 +469,7 @@ public final class VaultFileService implements VaultService
 				throw new IllegalArgumentException( // TODO test
 						"not the same file store: " +
 						"root " + content.toAbsolutePath() + " on " + contStore + ", but " +
-						"temp " + stagingDir.toAbsolutePath() + " on " + stagingStore);
+						"staging " + stagingDir.toAbsolutePath() + " on " + stagingStore);
 			return contStore;
 		}
 
