@@ -70,14 +70,14 @@ public class VaultFileServiceContentTest extends AbstractVaultFileServiceTest
 	{
 		final File root = getRoot();
 		final File cont = new File(root, "mycontentdir");
-		final File temp = new File(root, ".stagingVaultFileService");
-		assertTrue(temp.isDirectory());
+		final File stag = new File(root, ".stagingVaultFileService");
+		assertTrue(stag.isDirectory());
 
 		final File abc = new File(cont, "abc");
 		final File d = new File(abc, "d");
 		final File f = new File(abc, "f");
-		assertContains(root, cont, temp);
-		assertContains(temp);
+		assertContains(root, cont, stag);
+		assertContains(stag);
 		assertFalse(abc.exists());
 		assertFalse(d.exists());
 		assertFalse(f.exists());
@@ -86,9 +86,9 @@ public class VaultFileServiceContentTest extends AbstractVaultFileServiceTest
 		final VaultFileService service = (VaultFileService)getService();
 
 		assertTrue(service.put("abcd", value));
-		assertContains(root, cont, temp);
+		assertContains(root, cont, stag);
 		assertContains(cont, abc);
-		assertContains(temp);
+		assertContains(stag);
 		assertContains(abc, d);
 		assertTrue(d.isFile());
 		assertFalse(f.exists());
@@ -96,9 +96,9 @@ public class VaultFileServiceContentTest extends AbstractVaultFileServiceTest
 		assertPosix(filePerms, rootGroup(), d);
 
 		assertFalse(service.put("abcd", value));
-		assertContains(root, cont, temp);
+		assertContains(root, cont, stag);
 		assertContains(cont, abc);
-		assertContains(temp);
+		assertContains(stag);
 		assertContains(abc, d);
 		assertTrue(d.isFile());
 		assertFalse(f.exists());
@@ -106,9 +106,9 @@ public class VaultFileServiceContentTest extends AbstractVaultFileServiceTest
 		assertPosix(filePerms, rootGroup(), d);
 
 		assertTrue(service.put("abcf", value));
-		assertContains(root, cont, temp);
+		assertContains(root, cont, stag);
 		assertContains(cont, abc);
-		assertContains(temp);
+		assertContains(stag);
 		assertContains(abc, d, f);
 		assertTrue(d.isFile());
 		assertTrue(f.isFile());

@@ -70,14 +70,14 @@ public class VaultFileServicePosixPermissionTest extends AbstractVaultFileServic
 	@Test void directoryStructure() throws IOException
 	{
 		final File root = getRoot();
-		final File temp = new File(root, ".stagingVaultFileService");
-		assertTrue(temp.isDirectory());
+		final File stag = new File(root, ".stagingVaultFileService");
+		assertTrue(stag.isDirectory());
 
 		final File abc = new File(root, "abc");
 		final File d = new File(abc, "d");
 		final File f = new File(abc, "f");
-		assertContains(root, temp);
-		assertContains(temp);
+		assertContains(root, stag);
+		assertContains(stag);
 		assertFalse(abc.exists());
 		assertFalse(d.exists());
 		assertFalse(f.exists());
@@ -86,8 +86,8 @@ public class VaultFileServicePosixPermissionTest extends AbstractVaultFileServic
 		final VaultFileService service = (VaultFileService)getService();
 
 		assertTrue(service.put("abcd", value));
-		assertContains(root, temp, abc);
-		assertContains(temp);
+		assertContains(root, stag, abc);
+		assertContains(stag);
 		assertContains(abc, d);
 		assertTrue(d.isFile());
 		assertFalse(f.exists());
@@ -95,8 +95,8 @@ public class VaultFileServicePosixPermissionTest extends AbstractVaultFileServic
 		assertPosix(filePerms, rootGroup(), d);
 
 		assertFalse(service.put("abcd", value));
-		assertContains(root, temp, abc);
-		assertContains(temp);
+		assertContains(root, stag, abc);
+		assertContains(stag);
 		assertContains(abc, d);
 		assertTrue(d.isFile());
 		assertFalse(f.exists());
@@ -104,8 +104,8 @@ public class VaultFileServicePosixPermissionTest extends AbstractVaultFileServic
 		assertPosix(filePerms, rootGroup(), d);
 
 		assertTrue(service.put("abcf", value));
-		assertContains(root, temp, abc);
-		assertContains(temp);
+		assertContains(root, stag, abc);
+		assertContains(stag);
 		assertContains(abc, d, f);
 		assertTrue(d.isFile());
 		assertTrue(f.isFile());

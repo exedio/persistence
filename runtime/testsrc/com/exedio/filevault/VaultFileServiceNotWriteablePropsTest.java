@@ -63,7 +63,7 @@ public class VaultFileServiceNotWriteablePropsTest extends AbstractVaultFileServ
 	@BeforeEach
 	final void setUp() throws IOException
 	{
-		// is not created by AbstractVaultFileServiceTest because service is not writable, thus has no tempDir
+		// is not created by AbstractVaultFileServiceTest because service is not writable, thus has no stagingDir
 		Files.createDirectory(putService.stagingDir);
 	}
 

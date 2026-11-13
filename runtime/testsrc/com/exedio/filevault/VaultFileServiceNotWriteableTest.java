@@ -67,7 +67,7 @@ public class VaultFileServiceNotWriteableTest extends AbstractVaultFileServiceTe
 	@BeforeEach
 	final void setUp() throws IOException
 	{
-		// is not created by AbstractVaultFileServiceTest because service is not writable, thus has no tempDir
+		// is not created by AbstractVaultFileServiceTest because service is not writable, thus has no stagingDir
 		Files.createDirectory(putService.stagingDir);
 	}
 
@@ -90,15 +90,15 @@ public class VaultFileServiceNotWriteableTest extends AbstractVaultFileServiceTe
 	{
 		final VaultFileService service = (VaultFileService)getService();
 		final String hash = hash("abcdef01234567");
-		assertTempNull(
+		assertStagingNull(
 				() -> service.put(hash, new byte[]{1,2,3}));
-		assertTempNull(
+		assertStagingNull(
 				() -> service.put(hash, new ByteArrayInputStream(new byte[]{1,2,3})));
-		assertTempNull(
+		assertStagingNull(
 				() -> service.put(hash, Paths.get("putFails")));
 	}
 
-	private static void assertTempNull(final Executable executable)
+	private static void assertStagingNull(final Executable executable)
 	{
 		final NullPointerException e = assertFails(
 				executable,
