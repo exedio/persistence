@@ -71,7 +71,7 @@ public class VaultFileServiceErrorTest
 		final VaultFileService service = (VaultFileService)properties.newServiceNonResilient(() -> false);
 
 		assertEquals("l=31", service.directory.toString());
-		assertEquals(Paths.get("rootDir/t"), service.tempDir);
+		assertEquals(Paths.get("rootDir/t"), service.stagingDir);
 	}
 
 	@Test void notWritable()

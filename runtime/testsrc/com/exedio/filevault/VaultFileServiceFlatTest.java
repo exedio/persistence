@@ -53,7 +53,7 @@ public class VaultFileServiceFlatTest extends AbstractVaultFileServiceTest
 		assertEquaFA(null, service.directoryAttributes());
 		assertEquals(null, service.directoryPermissionsAfterwards);
 		assertEquals(null, service.directoryGroup);
-		assertNotNull(service.tempDir);
+		assertNotNull(service.stagingDir);
 	}
 
 	@Test void directoryStructure()

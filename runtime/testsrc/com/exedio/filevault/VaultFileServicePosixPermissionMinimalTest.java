@@ -69,7 +69,7 @@ public class VaultFileServicePosixPermissionMinimalTest extends AbstractVaultFil
 		assertEquals("l=3", service.directory.toString());
 		assertEquaFA("posix:permissions->[OWNER_READ, OWNER_WRITE, OWNER_EXECUTE]", service.directoryAttributes());
 		assertEquals(null, service.directoryPermissionsAfterwards);
-		assertNotNull(service.tempDir);
+		assertNotNull(service.stagingDir);
 	}
 
 	@Test void directoryStructure() throws IOException

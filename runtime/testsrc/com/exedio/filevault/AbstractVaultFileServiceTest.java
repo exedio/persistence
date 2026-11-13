@@ -83,7 +83,7 @@ public abstract class AbstractVaultFileServiceTest extends VaultServiceTest
 
 	@BeforeEach final void setUpAbstractVaultFileServiceTest() throws IOException
 	{
-		final Path tempDir = ((VaultFileService)getService()).tempDir;
+		final Path tempDir = ((VaultFileService)getService()).stagingDir;
 		if(tempDir!=null)
 			Files.createDirectory(tempDir);
 	}

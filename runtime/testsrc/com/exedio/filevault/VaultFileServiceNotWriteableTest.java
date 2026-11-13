@@ -68,7 +68,7 @@ public class VaultFileServiceNotWriteableTest extends AbstractVaultFileServiceTe
 	final void setUp() throws IOException
 	{
 		// is not created by AbstractVaultFileServiceTest because service is not writable, thus has no tempDir
-		Files.createDirectory(putService.tempDir);
+		Files.createDirectory(putService.stagingDir);
 	}
 
 	private VaultFileService putService;
@@ -83,7 +83,7 @@ public class VaultFileServiceNotWriteableTest extends AbstractVaultFileServiceTe
 		assertEquaFA(null, service.directoryAttributes());
 		assertEquals(null, service.directoryPermissionsAfterwards);
 		assertEquals(null, service.directoryGroup);
-		assertEquals(null, service.tempDir);
+		assertEquals(null, service.stagingDir);
 	}
 
 	@Test void putFails()
@@ -111,6 +111,6 @@ public class VaultFileServiceNotWriteableTest extends AbstractVaultFileServiceTe
 		final StackTraceElement steService = e.getStackTrace()[2];
 		assertAll(
 				() -> assertEquals("com.exedio.filevault.VaultFileService", steService.getClassName()),
-				() -> assertEquals("createTempFile", steService.getMethodName()));
+				() -> assertEquals("createStagingFile", steService.getMethodName()));
 	}
 }

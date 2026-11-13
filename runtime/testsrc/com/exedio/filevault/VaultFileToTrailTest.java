@@ -87,7 +87,7 @@ public class VaultFileToTrailTest
 		try(final VaultFileService s = new VaultFileService(SERVICE_PARAMETERS, new VaultFileService.Props(
 				single("root", root))))
 		{
-			Files.createDirectory(s.tempDir);
+			Files.createDirectory(s.stagingDir);
 			assertEquals("70903e79b7575e3f4e7ffa15c2608ac7", put(new byte[]{1,2,3,4,5,6,7,8,9,10}, s));
 			assertEquals("8596c1af55b14b7b320112944fcb8536", put(new byte[]{1,2,3,4,5,6,7,8,9}, s));
 			assertEquals("d0f2e6ab31d2601ffd1be2d5062533b2", put(new byte[]{1,2,3,4,5,6,7,8,8}, s));
@@ -152,7 +152,7 @@ public class VaultFileToTrailTest
 		try(final VaultFileService s = new VaultFileService(SERVICE_PARAMETERS, new VaultFileService.Props(
 				single("root", root))))
 		{
-			Files.createDirectory(s.tempDir);
+			Files.createDirectory(s.stagingDir);
 			assertEquals("1a68212b64dfc3cc83a13c427cad7ce0", put(new byte[]{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19}, s));
 			assertEquals("4d5555e067dd97d08fef90959b1510cb", put(new byte[]{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20}, s));
 			assertEquals("5e28425275cf3549645864021282b785", put(new byte[]{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21}, s));
@@ -198,7 +198,7 @@ public class VaultFileToTrailTest
 		try(final VaultFileService s = new VaultFileService(SERVICE_PARAMETERS, new VaultFileService.Props(
 				single("root", root))))
 		{
-			Files.createDirectory(s.tempDir);
+			Files.createDirectory(s.stagingDir);
 			assertEquals("1a68212b64dfc3cc83a13c427cad7ce0", put(new byte[]{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19}, s));
 			callContractProbe(root);
 			for(final String path : new String[]{
