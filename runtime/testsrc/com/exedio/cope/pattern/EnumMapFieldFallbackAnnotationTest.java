@@ -29,7 +29,7 @@ public class EnumMapFieldFallbackAnnotationTest
 {
 	@Test void testOk()
 	{
-		assertEquals(Ok.fall, create(Ok.class, VALUE).fallback().getFallback());
+		assertEquals(Ok.fall, create(Ok.class, VALUE).fallbackToAnnotated().getFallback());
 	}
 
 	@SuppressWarnings("unused")
@@ -44,7 +44,7 @@ public class EnumMapFieldFallbackAnnotationTest
 		final EnumMapField<?,?> f = create(Missing.class, VALUE);
 		try
 		{
-			f.fallback();
+			f.fallbackToAnnotated();
 			fail();
 		}
 		catch(final IllegalArgumentException e)
@@ -67,7 +67,7 @@ public class EnumMapFieldFallbackAnnotationTest
 		final EnumMapField<?,?> f = create(Duplicate.class, VALUE);
 		try
 		{
-			f.fallback();
+			f.fallbackToAnnotated();
 			fail();
 		}
 		catch(final IllegalArgumentException e)

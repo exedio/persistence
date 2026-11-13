@@ -122,9 +122,19 @@ public final class EnumMapField<K extends Enum<K>,V> extends Pattern implements 
 	 * @see CopeEnumFallback
 	 * @see #fallbackTo(Enum)
 	 */
-	public EnumMapField<K,V> fallback()
+	public EnumMapField<K,V> fallbackToAnnotated()
 	{
 		return fallbackTo(getFallbackByAnnotation());
+	}
+
+	/**
+	 * @deprecated Use {@link #fallbackToAnnotated()} instead
+	 * You may use an "Inline Method" - functionality of your IDE to update your code.
+	 */
+	@Deprecated
+	public EnumMapField<K,V> fallback()
+	{
+		return fallbackToAnnotated();
 	}
 
 	public EnumMapField<K,V> defaultTo(final K key, final V value)

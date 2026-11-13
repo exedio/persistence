@@ -27,7 +27,7 @@ import java.lang.annotation.Target;
 
 /**
  * Specifies an enum facet to be the fallback key of an {@link EnumMapField}.
- * To be enabled via {@link EnumMapField#fallback()}.
+ * To be enabled via {@link EnumMapField#fallbackToAnnotated()}.
  * There must be exactly one facet annotated by @CopeEnumFallback.
  */
 @Target(FIELD)
