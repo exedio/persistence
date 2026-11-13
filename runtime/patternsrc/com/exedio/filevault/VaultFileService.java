@@ -371,7 +371,7 @@ public final class VaultFileService implements VaultService
 		final String filePosixGroup = writable ? value("posixGroup", "") : null;
 
 		final DirProps directory = value("directory", true, s -> new DirProps(s, writable, filePosixPermissions, filePosixGroup));
-		private final Path temp = writable ? valueSP("temp", root, false, ".tempVaultFileService") : null;
+		private final Path temp = writable ? valueSP("staging", root, false, ".tempVaultFileService") : null;
 
 		Props(final Source source)
 		{

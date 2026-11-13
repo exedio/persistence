@@ -43,7 +43,7 @@ public class VaultFileServiceErrorTest
 		source.setProperty("service", VaultFileService.class.getName());
 		source.setProperty("service.root", "rootDir");
 		source.setProperty("service.directory.length", "31");
-		source.setProperty("service.temp", "t");
+		source.setProperty("service.staging", "t");
 
 		final BucketProperties properties = BucketProperties.create("myBucketKey", true, Sources.view(source, "DESC"));
 		assertEquals(Set.of(), properties.getOrphanedKeys(), "orphanedKeys");
@@ -62,7 +62,7 @@ public class VaultFileServiceErrorTest
 				"service.directory.posixPermissions",
 				"service.directory.posixPermissionsAfterwards",
 				"service.directory.posixGroup",
-				"service.temp",
+				"service.staging",
 				"trail.startLimit",
 				"trail.fieldLimit",
 				"trail.originLimit"),
@@ -233,25 +233,25 @@ public class VaultFileServiceErrorTest
 	{
 		final Properties source = new Properties();
 		source.setProperty("root", "rootDir");
-		source.setProperty("temp", "");
+		source.setProperty("staging", "");
 
 		final Source sourceView = Sources.view(source, "DESC");
 		assertFails(
 				() -> new Props(sourceView),
 				IllegalPropertiesException.class,
-				"property temp in DESC must not be empty");
+				"property staging in DESC must not be empty");
 	}
 
 	@Test void tempTrim()
 	{
 		final Properties source = new Properties();
 		source.setProperty("root", "rootDir");
-		source.setProperty("temp", " x");
+		source.setProperty("staging", " x");
 
 		final Source sourceView = Sources.view(source, "DESC");
 		assertFails(
 				() -> new Props(sourceView),
 				IllegalPropertiesException.class,
-				"property temp in DESC must be trimmed, but was > x<");
+				"property staging in DESC must be trimmed, but was > x<");
 	}
 }

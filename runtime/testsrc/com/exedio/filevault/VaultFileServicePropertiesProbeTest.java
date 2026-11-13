@@ -97,7 +97,7 @@ public class VaultFileServicePropertiesProbeTest
 				"directory.posixPermissions",
 				"directory.posixPermissionsAfterwards",
 				"directory.posixGroup",
-				"temp"),
+				"staging"),
 				p.getFields().stream().map(Field::getKey).toList());
 		assertEquals(root.toPath(), p.root);
 		assertEquals(root.toPath(), p.content);
@@ -221,7 +221,7 @@ public class VaultFileServicePropertiesProbeTest
 						"directory.posixPermissions",
 						"directory.posixPermissionsAfterwards",
 						"directory.posixGroup",
-						"temp"),
+						"staging"),
 				p.getFields().stream().map(Field::getKey).toList());
 		assertEquals(root.toPath(), p.root);
 		assertEquals(cont.toPath(), p.content);
