@@ -59,13 +59,13 @@ public class VaultFileServiceFlatTest extends AbstractVaultFileServiceTest
 	@Test void directoryStructure()
 	{
 		final File root = getRoot();
-		final File temp = new File(root, ".stagingVaultFileService");
-		assertTrue(temp.isDirectory());
+		final File stag = new File(root, ".stagingVaultFileService");
+		assertTrue(stag.isDirectory());
 
 		final File d = new File(root, "abcd");
 		final File f = new File(root, "abcf");
-		assertContains(root, temp);
-		assertContains(temp);
+		assertContains(root, stag);
+		assertContains(stag);
 		assertFalse(d.exists());
 		assertFalse(f.exists());
 
@@ -73,20 +73,20 @@ public class VaultFileServiceFlatTest extends AbstractVaultFileServiceTest
 		final VaultFileService service = (VaultFileService)getService();
 
 		assertTrue(service.put("abcd", value));
-		assertContains(root, temp, d);
-		assertContains(temp);
+		assertContains(root, stag, d);
+		assertContains(stag);
 		assertTrue(d.isFile());
 		assertFalse(f.exists());
 
 		assertFalse(service.put("abcd", value));
-		assertContains(root, temp, d);
-		assertContains(temp);
+		assertContains(root, stag, d);
+		assertContains(stag);
 		assertTrue(d.isFile());
 		assertFalse(f.exists());
 
 		assertTrue(service.put("abcf", value));
-		assertContains(root, temp, d, f);
-		assertContains(temp);
+		assertContains(root, stag, d, f);
+		assertContains(stag);
 		assertTrue(d.isFile());
 		assertTrue(f.isFile());
 	}

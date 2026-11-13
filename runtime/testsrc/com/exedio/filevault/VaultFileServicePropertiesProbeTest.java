@@ -76,7 +76,7 @@ public class VaultFileServicePropertiesProbeTest
 	@Test void probe() throws Exception
 	{
 		final File root = new File(sandbox, "VaultFileServicePropertiesProbeTest");
-		final File temp = new File(root, ".stagingVaultFileService");
+		final File stag = new File(root, ".stagingVaultFileService");
 		final Source source =
 				describe("DESC", cascade(
 						single("root", root)
@@ -101,7 +101,7 @@ public class VaultFileServicePropertiesProbeTest
 				p.getFields().stream().map(Field::getKey).toList());
 		assertEquals(root.toPath(), p.root);
 		assertEquals(root.toPath(), p.content);
-		assertEquals(temp.toPath(), p.stagingDir());
+		assertEquals(stag.toPath(), p.stagingDir());
 
 		final Map<String,Callable<?>> probes = probes(p);
 		assertEquals(asList(
@@ -123,8 +123,8 @@ public class VaultFileServicePropertiesProbeTest
 		final Callable<?> rootExists = probes.get("root.Exists");
 		final Callable<?> rootFree   = probes.get("root.Free");
 		final Callable<?> contExists = probes.get("content.Exists");
-		final Callable<?> tempExists = probes.get("staging.Exists");
-		final Callable<?> tempStore  = probes.get("staging.Store");
+		final Callable<?> stagExists = probes.get("staging.Exists");
+		final Callable<?> stagStore  = probes.get("staging.Store");
 		final Callable<?> moveFile   = probes.get("AtomicMove");
 		final Callable<?> moveDir    = probes.get("directory.AtomicMove");
 		final Callable<?> moveDirE   = probes.get("directory.AtomicMoveEmpty");
@@ -150,11 +150,11 @@ public class VaultFileServicePropertiesProbeTest
 				IllegalArgumentException.class,
 				"does not exist: " + root);
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				IllegalArgumentException.class,
-				"does not exist: " + temp);
+				"does not exist: " + stag);
 		assertFails(
-				tempStore::call,
+				stagStore::call,
 				NoSuchFileException.class,
 				root.toString());
 
@@ -168,21 +168,21 @@ public class VaultFileServicePropertiesProbeTest
 		assertEquals(free, rootFree.call());
 		assertEquals(root.toPath(), contExists.call());
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				IllegalArgumentException.class,
-				"does not exist: " + temp);
+				"does not exist: " + stag);
 		assertFails(
-				tempStore::call,
+				stagStore::call,
 				NoSuchFileException.class,
-				temp.toString());
+				stag.toString());
 
-		createDirectory(temp.toPath());
+		createDirectory(stag.toPath());
 
 		assertEquals(root.toPath(), rootExists.call());
 		assertEquals(free, rootFree.call());
 		assertEquals(root.toPath(), contExists.call());
-		assertEquals(temp.toPath(), tempExists.call());
-		assertEquals(store, tempStore.call());
+		assertEquals(stag.toPath(), stagExists.call());
+		assertEquals(store, stagStore.call());
 		assertNull(moveFile.call());
 		assertNull(moveDir .call());
 		if (isWindows())
@@ -199,7 +199,7 @@ public class VaultFileServicePropertiesProbeTest
 	{
 		final File root = new File(sandbox, "VaultFileServicePropertiesProbeTest");
 		final File cont = new File(root, "mycontentdir");
-		final File temp = new File(root, ".stagingVaultFileService");
+		final File stag = new File(root, ".stagingVaultFileService");
 		final Source source =
 				describe("DESC", cascade(
 						single("root", root),
@@ -225,7 +225,7 @@ public class VaultFileServicePropertiesProbeTest
 				p.getFields().stream().map(Field::getKey).toList());
 		assertEquals(root.toPath(), p.root);
 		assertEquals(cont.toPath(), p.content);
-		assertEquals(temp.toPath(), p.stagingDir());
+		assertEquals(stag.toPath(), p.stagingDir());
 
 		final Map<String,Callable<?>> probes = probes(p);
 		assertEquals(asList(
@@ -245,8 +245,8 @@ public class VaultFileServicePropertiesProbeTest
 		final Callable<?> rootExists = probes.get("root.Exists");
 		final Callable<?> rootFree   = probes.get("root.Free");
 		final Callable<?> contExists = probes.get("content.Exists");
-		final Callable<?> tempExists = probes.get("staging.Exists");
-		final Callable<?> tempStore  = probes.get("staging.Store");
+		final Callable<?> stagExists = probes.get("staging.Exists");
+		final Callable<?> stagStore  = probes.get("staging.Store");
 
 		assertFails(
 				rootExists::call,
@@ -261,11 +261,11 @@ public class VaultFileServicePropertiesProbeTest
 				IllegalArgumentException.class,
 				"does not exist: " + cont);
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				IllegalArgumentException.class,
-				"does not exist: " + temp);
+				"does not exist: " + stag);
 		assertFails(
-				tempStore::call,
+				stagStore::call,
 				NoSuchFileException.class,
 				cont.toString());
 
@@ -282,11 +282,11 @@ public class VaultFileServicePropertiesProbeTest
 				IllegalArgumentException.class,
 				"does not exist: " + cont);
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				IllegalArgumentException.class,
-				"does not exist: " + temp);
+				"does not exist: " + stag);
 		assertFails(
-				tempStore::call,
+				stagStore::call,
 				NoSuchFileException.class,
 				cont.toString());
 
@@ -296,21 +296,21 @@ public class VaultFileServicePropertiesProbeTest
 		assertEquals(free, rootFree.call());
 		assertEquals(cont.toPath(), contExists.call());
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				IllegalArgumentException.class,
-				"does not exist: " + temp);
+				"does not exist: " + stag);
 		assertFails(
-				tempStore::call,
+				stagStore::call,
 				NoSuchFileException.class,
-				temp.toString());
+				stag.toString());
 
-		createDirectory(temp.toPath());
+		createDirectory(stag.toPath());
 
 		assertEquals(root.toPath(), rootExists.call());
 		assertEquals(free, rootFree.call());
 		assertEquals(cont.toPath(), contExists.call());
-		assertEquals(temp.toPath(), tempExists.call());
-		assertEquals(store, tempStore.call());
+		assertEquals(stag.toPath(), stagExists.call());
+		assertEquals(store, stagStore.call());
 	}
 
 	@Test void probeNotWritable() throws Exception
@@ -352,8 +352,8 @@ public class VaultFileServicePropertiesProbeTest
 		final Callable<?> rootExists = probes.get("root.Exists");
 		final Callable<?> rootFree   = probes.get("root.Free");
 		final Callable<?> contExists = probes.get("content.Exists");
-		final Callable<?> tempExists = probes.get("staging.Exists");
-		final Callable<?> tempStore  = probes.get("staging.Store");
+		final Callable<?> stagExists = probes.get("staging.Exists");
+		final Callable<?> stagStore  = probes.get("staging.Store");
 		final Callable<?> moveFile   = probes.get("AtomicMove");
 		final Callable<?> moveDir    = probes.get("directory.AtomicMove");
 		final Callable<?> moveDirE   = probes.get("directory.AtomicMoveEmpty");
@@ -379,11 +379,11 @@ public class VaultFileServicePropertiesProbeTest
 				IllegalArgumentException.class,
 				"does not exist: " + root);
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				ProbeAbortedException.class,
 				"not writable");
 		assertFails(
-				tempStore::call,
+				stagStore::call,
 				ProbeAbortedException.class,
 				"not writable");
 		assertFails(
@@ -403,11 +403,11 @@ public class VaultFileServicePropertiesProbeTest
 		assertEquals(root.toPath(), rootExists.call());
 		assertEquals(root.toPath(), contExists.call());
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				ProbeAbortedException.class,
 				"not writable");
 		assertFails(
-				tempStore::call,
+				stagStore::call,
 				ProbeAbortedException.class,
 				"not writable");
 	}
@@ -477,10 +477,10 @@ public class VaultFileServicePropertiesProbeTest
 				"is not writable: " + root);
 	}
 
-	@Test void probeTempRegularFile() throws Exception
+	@Test void probeStagingRegularFile() throws Exception
 	{
 		final File root = new File(sandbox, "VaultFileServicePropertiesProbeTest");
-		final File temp = new File(root, ".stagingVaultFileService");
+		final File stag = new File(root, ".stagingVaultFileService");
 		final Source source =
 				describe("DESC", cascade(
 						single("root", root)
@@ -488,29 +488,29 @@ public class VaultFileServicePropertiesProbeTest
 
 		final Props p = new Props(source);
 		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
-		final Callable<?> tempExists = requireNonNull(probes(p).get("staging.Exists"));
+		final Callable<?> stagExists = requireNonNull(probes(p).get("staging.Exists"));
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				IllegalArgumentException.class,
-				"does not exist: " + temp);
+				"does not exist: " + stag);
 
 		createDirectory(root.toPath());
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				IllegalArgumentException.class,
-				"does not exist: " + temp);
+				"does not exist: " + stag);
 
-		Files.createFile(temp.toPath());
+		Files.createFile(stag.toPath());
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				IllegalArgumentException.class,
-				"is not a directory: " + temp);
+				"is not a directory: " + stag);
 	}
 
-	@Test void probeTempNotWritable() throws Exception
+	@Test void probeStagingNotWritable() throws Exception
 	{
 		final File root = new File(sandbox, "VaultFileServicePropertiesProbeTest");
-		final File temp = new File(root, ".stagingVaultFileService");
+		final File stag = new File(root, ".stagingVaultFileService");
 		final Source source =
 				describe("DESC", cascade(
 						single("root", root)
@@ -518,24 +518,24 @@ public class VaultFileServicePropertiesProbeTest
 
 		final Props p = new Props(source);
 		assertEquals(Set.of(), p.getOrphanedKeys(), "orphanedKeys");
-		final Callable<?> tempExists = requireNonNull(probes(p).get("staging.Exists"));
+		final Callable<?> stagExists = requireNonNull(probes(p).get("staging.Exists"));
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				IllegalArgumentException.class,
-				"does not exist: " + temp);
+				"does not exist: " + stag);
 
 		createDirectory(root.toPath());
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				IllegalArgumentException.class,
-				"does not exist: " + temp);
+				"does not exist: " + stag);
 
 		assumeSupportsReadOnlyDirectories(root);
-		createDirectory(temp.toPath(), asFileAttribute(EnumSet.of(OWNER_READ)));
+		createDirectory(stag.toPath(), asFileAttribute(EnumSet.of(OWNER_READ)));
 		assertFails(
-				tempExists::call,
+				stagExists::call,
 				IllegalArgumentException.class,
-				"is not writable: " + temp);
+				"is not writable: " + stag);
 	}
 
 	private static void assumeSupportsReadOnlyDirectories(final File p)

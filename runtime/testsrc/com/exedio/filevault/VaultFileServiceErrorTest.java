@@ -229,7 +229,7 @@ public class VaultFileServiceErrorTest
 				"property content in DESC must be trimmed, but was > x<");
 	}
 
-	@Test void tempEmpty()
+	@Test void stagingEmpty()
 	{
 		final Properties source = new Properties();
 		source.setProperty("root", "rootDir");
@@ -242,7 +242,7 @@ public class VaultFileServiceErrorTest
 				"property staging in DESC must not be empty");
 	}
 
-	@Test void tempTrim()
+	@Test void stagingTrim()
 	{
 		final Properties source = new Properties();
 		source.setProperty("root", "rootDir");
