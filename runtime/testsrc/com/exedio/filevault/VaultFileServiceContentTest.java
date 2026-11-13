@@ -70,7 +70,7 @@ public class VaultFileServiceContentTest extends AbstractVaultFileServiceTest
 	{
 		final File root = getRoot();
 		final File cont = new File(root, "mycontentdir");
-		final File temp = new File(root, ".tempVaultFileService");
+		final File temp = new File(root, ".stagingVaultFileService");
 		assertTrue(temp.isDirectory());
 
 		final File abc = new File(cont, "abc");

@@ -5,6 +5,7 @@ find . \
 	-mindepth 2 \
 	-maxdepth 2 \
 	-not -path "./.tempVaultFileService/*" \
+	-not -path "./.stagingVaultFileService/*" \
 	-not -path "./VaultBucketTag/*" \
 	-not -path "./VaultGenuineServiceKey/*" \
 	-type f \
