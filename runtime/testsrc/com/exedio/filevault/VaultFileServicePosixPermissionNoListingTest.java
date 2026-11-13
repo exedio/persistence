@@ -61,6 +61,6 @@ public class VaultFileServicePosixPermissionNoListingTest extends AbstractVaultF
 		assertEquals("l=3", service.directory.toString());
 		assertEquaFA("posix:permissions->[OWNER_WRITE, OWNER_EXECUTE]", service.directoryAttributes());
 		assertEquals(null, service.directoryPermissionsAfterwards);
-		assertNotNull(service.tempDir);
+		assertNotNull(service.stagingDir);
 	}
 }

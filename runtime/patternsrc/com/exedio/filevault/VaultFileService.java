@@ -76,7 +76,7 @@ public final class VaultFileService implements VaultService
 	private final FileAttribute<?>[] directoryAttributes;
 	final Set<PosixFilePermission> directoryPermissionsAfterwards;
 	final String directoryGroup;
-	final Path tempDir;
+	final Path stagingDir;
 	final BooleanSupplier requiresToMarkPut;
 
 	VaultFileService(
@@ -94,7 +94,7 @@ public final class VaultFileService implements VaultService
 		this.directoryAttributes = properties.directory!=null&&writable ? asFileAttributes(properties.directory.posixPermissions) : null;
 		this.directoryPermissionsAfterwards = properties.directory!=null&&writable ? properties.directory.posixPermissionsAfterwards : null;
 		this.directoryGroup = properties.directory!=null&&writable ? properties.directory.posixGroup : null;
-		this.tempDir = writable ? properties.tempDir() : null;
+		this.stagingDir = writable ? properties.stagingDir() : null;
 		this.requiresToMarkPut = writable ? parameters.requiresToMarkPut() : null;
 	}
 
@@ -116,7 +116,7 @@ public final class VaultFileService implements VaultService
 	}
 
 	// TODO implement purgeSchema:
-	// delete old files in tempDir
+	// delete old files in stagingDir
 	// * only if VaultServiceParameters#isWritable()==false
 	// * preserve files such as README, NOTICE etc.
 	// * preserve anything, that is not a regular file
@@ -183,8 +183,8 @@ public final class VaultFileService implements VaultService
 		{
 			// The following copy code is almost equivalent to
 			//    Files.copy(value, out, REPLACE_EXISTING);
-			// But it does not delete the temporary file "out" before writing to it,
-			// because that drops the posixPermissions applied to the temporary file
+			// But it does not delete the staging file "out" before writing to it,
+			// because that drops the posixPermissions applied to the staging file
 			// at creation time.
 			try(OutputStream s = Files.newOutputStream(out, TRUNCATE_EXISTING))
 			{
@@ -201,8 +201,8 @@ public final class VaultFileService implements VaultService
 			Files.copy(value, out, REPLACE_EXISTING);
 
 			// Permissions must be set afterwards, because REPLACE_EXISTING deletes
-			// the temporary file "out" before writing to it, which drops the
-			// posixPermissions applied to the temporary file at creation time.
+			// the staging file "out" before writing to it, which drops the
+			// posixPermissions applied to the staging file at creation time.
 			if(filePermissionsAfterwards==null) // setting filePermissions can be omitted when filePermissionsAfterwards would obliterate it
 				setPermissions(out, filePermissions, "");
 		});
@@ -218,11 +218,11 @@ public final class VaultFileService implements VaultService
 			return false;
 		}
 
-		final Path temp = createTempFile(hash);
+		final Path staging = createStagingFile(hash);
 
-		value.accept(temp);
+		value.accept(staging);
 
-		setPermissions(temp, filePermissionsAfterwards, fileGroup);
+		setPermissions(staging, filePermissionsAfterwards, fileGroup);
 
 		final String dir = directory.directoryToBeCreated(hash);
 		if(dir!=null)
@@ -235,7 +235,7 @@ public final class VaultFileService implements VaultService
 		// It does throw a FileAlreadyExistsException, if the ATOMIC_MOVE is removed.
 		// But we need the ATOMIC_MOVE for data consistency.
 		// Tested in properties probe AtomicMove and VaultFileServiceTest#raceConditionPutFile.
-		Files.move(temp, file, ATOMIC_MOVE);
+		Files.move(staging, file, ATOMIC_MOVE);
 		return true;
 	}
 
@@ -246,13 +246,13 @@ public final class VaultFileService implements VaultService
 		if(Files.exists(dir))
 			return;
 
-		// create new directory in tempDir first, so it does not appear in contentDir before it is really complete
-		final Path temp = Files.createTempDirectory(tempDir, anonymiseHash(hash) + '-', directoryAttributes);
-		setPermissions(temp, directoryPermissionsAfterwards, directoryGroup);
+		// create new directory in stagingDir first, so it does not appear in contentDir before it is really complete
+		final Path staging = Files.createTempDirectory(stagingDir, anonymiseHash(hash) + '-', directoryAttributes);
+		setPermissions(staging, directoryPermissionsAfterwards, directoryGroup);
 		createDirectoryIfNotExistsPrelude.get().accept(dir);
 		try
 		{
-			Files.move(temp, dir, ATOMIC_MOVE); // succeeds if dir is empty, see properties probe directory.AtomicMoveEmpty and VaultFileServicePosixPermissionAfterwardsTest#raceConditionPutDirectoryEmpty
+			Files.move(staging, dir, ATOMIC_MOVE); // succeeds if dir is empty, see properties probe directory.AtomicMoveEmpty and VaultFileServicePosixPermissionAfterwardsTest#raceConditionPutDirectoryEmpty
 		}
 		catch(final FileSystemException e)
 		{
@@ -294,9 +294,9 @@ public final class VaultFileService implements VaultService
 		return contentDir.resolve(directory.path(hash));
 	}
 
-	private Path createTempFile(final String hash) throws IOException
+	private Path createStagingFile(final String hash) throws IOException
 	{
-		return Files.createTempFile(tempDir, anonymiseHash(hash), ".tmp", fileAttributes);
+		return Files.createTempFile(stagingDir, anonymiseHash(hash), ".tmp", fileAttributes);
 	}
 
 	private RuntimeException wrap(final String hash, final IOException exception)
@@ -371,20 +371,20 @@ public final class VaultFileService implements VaultService
 		final String filePosixGroup = writable ? value("posixGroup", "") : null;
 
 		final DirProps directory = value("directory", true, s -> new DirProps(s, writable, filePosixPermissions, filePosixGroup));
-		private final Path temp = writable ? valueSP("staging", root, false, ".stagingVaultFileService") : null;
+		private final Path staging = writable ? valueSP("staging", root, false, ".stagingVaultFileService") : null;
 
 		Props(final Source source)
 		{
 			super(source);
 		}
 
-		Path tempDir()
+		Path stagingDir()
 		{
-			if(temp==null)
+			if(staging==null)
 				throw new IllegalArgumentException(
 						"non-writable properties cannot be used in writable service");
 
-			return temp;
+			return staging;
 		}
 
 		@Probe(name="root.Exists", order=110)
@@ -432,17 +432,17 @@ public final class VaultFileService implements VaultService
 		}
 
 		@Probe(name="temp.Exists", order=510)
-		private Path probeTempExists() throws ProbeAbortedException
+		private Path probeStagingExists() throws ProbeAbortedException
 		{
-			return probeDirectoryExists(tempDirForProbe());
+			return probeDirectoryExists(stagingDirForProbe());
 		}
 
-		private Path tempDirForProbe() throws ProbeAbortedException
+		private Path stagingDirForProbe() throws ProbeAbortedException
 		{
-			if(temp==null)
+			if(staging==null)
 				throw newProbeAbortedException("not writable");
 
-			return tempDir();
+			return stagingDir();
 		}
 
 		private static Path probeDirectoryExists(final Path directory)
@@ -460,16 +460,16 @@ public final class VaultFileService implements VaultService
 		}
 
 		@Probe(name="temp.Store", order=520)
-		private FileStore probeTempStore() throws ProbeAbortedException, IOException
+		private FileStore probeStagingStore() throws ProbeAbortedException, IOException
 		{
-			final Path tempDir = tempDirForProbe();
+			final Path stagingDir = stagingDirForProbe();
 			final FileStore contStore = Files.getFileStore(content);
-			final FileStore tempStore = Files.getFileStore(tempDir);
-			if(!contStore.equals(tempStore))
+			final FileStore stagingStore = Files.getFileStore(stagingDir);
+			if(!contStore.equals(stagingStore))
 				throw new IllegalArgumentException( // TODO test
 						"not the same file store: " +
 						"root " + content.toAbsolutePath() + " on " + contStore + ", but " +
-						"temp " + tempDir.toAbsolutePath() + " on " + tempStore);
+						"temp " + stagingDir.toAbsolutePath() + " on " + stagingStore);
 			return contStore;
 		}
 
@@ -527,11 +527,11 @@ public final class VaultFileService implements VaultService
 		@Probe(name="AtomicMove", order=305)
 		private void probeMoveFile() throws IOException, ProbeAbortedException
 		{
-			final Path tempDir = tempDirForProbe();
+			final Path stagingDir = stagingDirForProbe();
 
 			final var attrs = asFileAttributes(EnumSet.of(OWNER_READ, OWNER_WRITE));
-			final Path source = Files.createTempFile(tempDir, "probeMoveSource", ".tmp", attrs);
-			final Path target = Files.createTempFile(tempDir, "probeMoveTarget", ".tmp", attrs);
+			final Path source = Files.createTempFile(stagingDir, "probeMoveSource", ".tmp", attrs);
+			final Path target = Files.createTempFile(stagingDir, "probeMoveTarget", ".tmp", attrs);
 
 			Files.move(source, target, ATOMIC_MOVE); // VaultFileServiceTest#raceConditionPutFile
 			if(Files.exists(source))
@@ -586,14 +586,14 @@ public final class VaultFileService implements VaultService
 
 		@Nonnull private MoveDirectoryFixture probeMoveDirectoryFixture() throws IOException, ProbeAbortedException
 		{
-			final Path tempDir = tempDirForProbe();
+			final Path stagingDir = stagingDirForProbe();
 			if(directoryForProbe().premised)
 				throw newProbeAbortedException("directories are premised");
 
 			final var attrs = asFileAttributes(EnumSet.of(OWNER_READ, OWNER_WRITE, OWNER_EXECUTE));
 			return new MoveDirectoryFixture(
-					Files.createTempDirectory(tempDir, "probeMoveSource", attrs),
-					Files.createTempDirectory(tempDir, "probeMoveTarget", attrs));
+					Files.createTempDirectory(stagingDir, "probeMoveSource", attrs),
+					Files.createTempDirectory(stagingDir, "probeMoveTarget", attrs));
 		}
 
 		private record MoveDirectoryFixture(

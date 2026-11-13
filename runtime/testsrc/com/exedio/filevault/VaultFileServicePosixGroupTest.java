@@ -83,7 +83,7 @@ public class VaultFileServicePosixGroupTest extends AbstractVaultFileServiceTest
 		assertEquaFA("posix:permissions->[OWNER_READ, OWNER_WRITE, OWNER_EXECUTE]", service.directoryAttributes());
 		assertEquals(null, service.directoryPermissionsAfterwards);
 		assertEquals(testGroupDirectory, service.directoryGroup);
-		assertNotNull(service.tempDir);
+		assertNotNull(service.stagingDir);
 	}
 
 	@Test void directoryStructure() throws IOException

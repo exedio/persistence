@@ -101,7 +101,7 @@ public class VaultFileServicePropertiesProbeTest
 				p.getFields().stream().map(Field::getKey).toList());
 		assertEquals(root.toPath(), p.root);
 		assertEquals(root.toPath(), p.content);
-		assertEquals(temp.toPath(), p.tempDir());
+		assertEquals(temp.toPath(), p.stagingDir());
 
 		final Map<String,Callable<?>> probes = probes(p);
 		assertEquals(asList(
@@ -225,7 +225,7 @@ public class VaultFileServicePropertiesProbeTest
 				p.getFields().stream().map(Field::getKey).toList());
 		assertEquals(root.toPath(), p.root);
 		assertEquals(cont.toPath(), p.content);
-		assertEquals(temp.toPath(), p.tempDir());
+		assertEquals(temp.toPath(), p.stagingDir());
 
 		final Map<String,Callable<?>> probes = probes(p);
 		assertEquals(asList(
@@ -329,7 +329,7 @@ public class VaultFileServicePropertiesProbeTest
 				p.getFields().stream().map(Field::getKey).toList());
 		assertEquals(root.toPath(), p.root);
 		assertFails(
-				p::tempDir,
+				p::stagingDir,
 				IllegalArgumentException.class,
 				"non-writable properties cannot be used in writable service");
 
@@ -833,7 +833,7 @@ public class VaultFileServicePropertiesProbeTest
 				"directories are premised");
 
 		createDirectory(root.toPath());
-		createDirectory(p.tempDir());
+		createDirectory(p.stagingDir());
 		assertNull(moveFile.call());
 	}
 
