@@ -146,7 +146,7 @@ public class EnumMapFieldFallbackTest extends TestWithEnvironment
 	{
 		@WrapperInitial
 		static final EnumMapField<AnEnum, String> text =
-				EnumMapField.create(AnEnum.class, new StringField().optional()).fallback();
+				EnumMapField.create(AnEnum.class, new StringField().optional()).fallbackToAnnotated();
 
 	/**
 	 * Creates a new AnItem with all the fields initially needed.
