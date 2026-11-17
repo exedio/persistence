@@ -197,26 +197,6 @@ public final class DispatcherSessionItem extends Item
 	}
 
 	/**
-	 * Returns, whether this item is allowed to be purged by {@link #toTarget}.
-	 */
-	@com.exedio.cope.instrument.Generated // customize with @Wrapper(wrap="isNoPurge")
-	@java.lang.SuppressWarnings({"RedundantSuppression","TypeParameterExtendsFinalClass","UnnecessarilyQualifiedStaticUsage"})
-	boolean isToTargetNoPurge()
-	{
-		return DispatcherSessionItem.toTarget.isNoPurge(this);
-	}
-
-	/**
-	 * Sets whether this item is allowed to be purged by {@link #toTarget}.
-	 */
-	@com.exedio.cope.instrument.Generated // customize with @Wrapper(wrap="setNoPurge")
-	@java.lang.SuppressWarnings({"RedundantSuppression","TypeParameterExtendsFinalClass","UnnecessarilyQualifiedStaticUsage"})
-	void setToTargetNoPurge(final boolean noPurge)
-	{
-		DispatcherSessionItem.toTarget.setNoPurge(this,noPurge);
-	}
-
-	/**
 	 * Returns the date, this item was last successfully dispatched by {@link #toTarget}.
 	 */
 	@com.exedio.cope.instrument.Generated // customize with @Wrapper(wrap="getLastSuccessDate")
@@ -258,20 +238,6 @@ public final class DispatcherSessionItem extends Item
 	java.util.List<com.exedio.cope.pattern.Dispatcher.Run> getToTargetFailures()
 	{
 		return DispatcherSessionItem.toTarget.getFailures(this);
-	}
-
-	@com.exedio.cope.instrument.Generated // customize with @Wrapper(wrap="purge")
-	@java.lang.SuppressWarnings({"RedundantSuppression","TypeParameterExtendsFinalClass","UnnecessarilyQualifiedStaticUsage"})
-	static void purgeToTarget(@javax.annotation.Nonnull final com.exedio.cope.pattern.DispatcherPurgeProperties properties,@javax.annotation.Nonnull final com.exedio.cope.util.JobContext ctx)
-	{
-		DispatcherSessionItem.toTarget.purge(properties,ctx);
-	}
-
-	@com.exedio.cope.instrument.Generated // customize with @Wrapper(wrap="purge")
-	@java.lang.SuppressWarnings({"RedundantSuppression","TypeParameterExtendsFinalClass","UnnecessarilyQualifiedStaticUsage"})
-	static void purgeToTarget(@javax.annotation.Nonnull final com.exedio.cope.pattern.DispatcherPurgeProperties properties,@javax.annotation.Nonnull final com.exedio.cope.Condition restriction,@javax.annotation.Nonnull final com.exedio.cope.util.JobContext ctx)
-	{
-		DispatcherSessionItem.toTarget.purge(properties,restriction,ctx);
 	}
 
 	/**

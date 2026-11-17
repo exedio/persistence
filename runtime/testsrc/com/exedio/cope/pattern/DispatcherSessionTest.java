@@ -71,7 +71,6 @@ public class DispatcherSessionTest extends TestWithEnvironment
 				"dispatch result=failure",
 				"dispatch result=success",
 				"probe",
-				"purge",
 				"session event=close",
 				"session event=create"),
 				getMeters(toTarget));

@@ -84,6 +84,7 @@ public final class Dispatcher extends Pattern
 
 	private final BooleanField pending;
 	private final @Nullable BooleanField noPurge;
+	private final boolean allowsPurge;
 	private final @Nullable CompositeField<@Nullable Unpend> unpend;
 
 	private static final class Unpend extends Composite
@@ -275,21 +276,25 @@ public final class Dispatcher extends Pattern
 		public Dispatcher build()
 		{
 			return new Dispatcher(
-					new BooleanField().defaultTo(true), true,
+					new BooleanField().defaultTo(true), false, true,
 					new Initial(session, target, onFinalFailure));
 		}
 	}
 
-	private Dispatcher(final BooleanField pending, final boolean supportPurge, final Initial initial)
+	private Dispatcher(final BooleanField pending, final boolean allowsPurge, final boolean supportPurge, final Initial initial)
 	{
 		this.pending = addSourceFeature(pending, "pending");
+		this.allowsPurge = allowsPurge;
 		if(supportPurge)
 		{
-			noPurge = addSourceFeature(new BooleanField().defaultTo(false), "noPurge");
+			noPurge = allowsPurge ? addSourceFeature(new BooleanField().defaultTo(false), "noPurge") : null;
 			unpend = addSourceFeature(CompositeField.create(Unpend.class).optional(), "unpend", ComputedElement.get());
 		}
 		else
 		{
+			if(allowsPurge)
+				throw new IllegalArgumentException("allowsPurge and withoutPurgeLEGACY contradict each other");
+
 			noPurge = null;
 			unpend = null;
 		}
@@ -298,7 +303,19 @@ public final class Dispatcher extends Pattern
 
 	public Dispatcher defaultPendingTo(final boolean defaultConstant)
 	{
-		return new Dispatcher(pending.defaultTo(defaultConstant), supportsPurge(), initial);
+		return new Dispatcher(pending.defaultTo(defaultConstant), allowsPurge, supportsPurge(), initial);
+	}
+
+	/**
+	 * Allows running purge methods
+	 * {@link #purge(DispatcherPurgeProperties, JobContext)} and
+	 * {@link #purge(DispatcherPurgeProperties, Condition, JobContext)}.
+	 * <p>
+	 * Note: Purging deletes <b>items themselves</b>, not just the {@link #getRunType() runs}.
+	 */
+	public Dispatcher allowPurge()
+	{
+		return new Dispatcher(pending.copy(), true, supportsPurge(), initial);
 	}
 
 	/**
@@ -335,7 +352,12 @@ public final class Dispatcher extends Pattern
 	 */
 	public Dispatcher withoutPurgeLEGACY()
 	{
-		return new Dispatcher(pending.copy(), false, initial);
+		return new Dispatcher(pending.copy(), allowsPurge, false, initial);
+	}
+
+	public boolean allowsPurge()
+	{
+		return allowsPurge;
 	}
 
 	boolean supportsPurge()
@@ -353,7 +375,7 @@ public final class Dispatcher extends Pattern
 		if(initial.session!=null)
 			FeatureMeter.onMount(this, sessionCreateTimer, sessionCloseTimer);
 		FeatureMeter.onMount(this, succeedTimer, failTimer, probeTimer);
-		if(supportsPurge())
+		if(allowsPurge)
 			FeatureMeter.onMount(this, purgeTimer);
 	}
 
@@ -718,8 +740,8 @@ public final class Dispatcher extends Pattern
 	{
 		if(noPurge==null)
 			throw new IllegalArgumentException(
-					"noPurge has been disabled for Dispatcher " + getID() +
-					" by method withoutPurge()");
+					"noPurge hasn't been allowed for Dispatcher " + getID() +
+					" by method allowPurge()");
 
 		return noPurge;
 	}
@@ -987,7 +1009,7 @@ public final class Dispatcher extends Pattern
 	/**
 	 * @throws IllegalArgumentException if purge is disabled by {@link #withoutPurgeLEGACY()}.
 	 */
-	@Wrap(order=100, hide=SupportsPurgeGetter.class)
+	@Wrap(order=100, doc=PURGE_DOC, hide=SupportsPurgeGetter.class)
 	public void purge(
 			@Parameter("properties") final DispatcherPurgeProperties properties,
 			@Parameter("ctx") final JobContext ctx)
@@ -1000,7 +1022,7 @@ public final class Dispatcher extends Pattern
 	/**
 	 * @throws IllegalArgumentException if purge is disabled by {@link #withoutPurgeLEGACY()}.
 	 */
-	@Wrap(order=110, hide=SupportsPurgeGetter.class)
+	@Wrap(order=110, doc=PURGE_DOC, hide=SupportsPurgeGetter.class)
 	public void purge(
 			@Parameter("properties") final DispatcherPurgeProperties properties,
 			@Parameter("restriction") final Condition restriction,
@@ -1009,10 +1031,10 @@ public final class Dispatcher extends Pattern
 		requireNonNull(properties, "properties");
 		requireNonNull(restriction, "restriction");
 		requireNonNull(ctx, "ctx");
-		if(!supportsPurge())
+		if(!allowsPurge)
 			throw new IllegalArgumentException(
-					"purge has been disabled for Dispatcher " + getID() +
-					" by method withoutPurge()");
+					"purge hasn't been allowed for Dispatcher " + getID() +
+					" by method allowPurge()");
 
 		final Query<? extends Item> query = purgeQuery(properties, restriction);
 		if(query!=null)
@@ -1026,6 +1048,8 @@ public final class Dispatcher extends Pattern
 			purgeTimer.stop(start);
 		}
 	}
+
+	private static final String PURGE_DOC = "Purges (i.e., deletes) {2} instances";
 
 	@Nullable Query<? extends Item> purgeQuery(
 			final DispatcherPurgeProperties properties,

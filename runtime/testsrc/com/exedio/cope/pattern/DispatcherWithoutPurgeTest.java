@@ -84,11 +84,11 @@ public class DispatcherWithoutPurgeTest extends TestWithEnvironment
 		assertFails(
 				() -> toTarget.isNoPurge(item1),
 				IllegalArgumentException.class,
-				"noPurge has been disabled for Dispatcher DispatcherWithoutPurgeItem.toTarget by method withoutPurge()");
+				"noPurge hasn't been allowed for Dispatcher DispatcherWithoutPurgeItem.toTarget by method allowPurge()");
 		assertFails(
 				() -> toTarget.setNoPurge(item1, true),
 				IllegalArgumentException.class,
-				"noPurge has been disabled for Dispatcher DispatcherWithoutPurgeItem.toTarget by method withoutPurge()");
+				"noPurge hasn't been allowed for Dispatcher DispatcherWithoutPurgeItem.toTarget by method allowPurge()");
 
 		assertPending(item1, 0, list());
 		assertPending(item2, 0, list());

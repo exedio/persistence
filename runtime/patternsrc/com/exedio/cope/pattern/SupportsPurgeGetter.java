@@ -25,6 +25,6 @@ final class SupportsPurgeGetter implements BooleanGetter<Dispatcher>
 	@Override
 	public boolean get(final Dispatcher feature)
 	{
-		return !feature.supportsPurge();
+		return !feature.allowsPurge();
 	}
 }

@@ -58,7 +58,7 @@ public final class DispatcherItem extends Item
 
 	static final Dispatcher toTarget = Dispatcher.builder(
 			DispatcherItem::dispatch).
-			onFinalFailure(DispatcherItem::notifyFinalFailure).build();
+			onFinalFailure(DispatcherItem::notifyFinalFailure).build().allowPurge();
 
 	Boolean getToTargetUnpendSuccess()
 	{
@@ -322,6 +322,9 @@ public final class DispatcherItem extends Item
 		return DispatcherItem.toTarget.getFailures(this);
 	}
 
+	/**
+	 * Purges (i.e., deletes) dispatcherItem instances
+	 */
 	@com.exedio.cope.instrument.Generated // customize with @Wrapper(wrap="purge")
 	@java.lang.SuppressWarnings({"RedundantSuppression","TypeParameterExtendsFinalClass","UnnecessarilyQualifiedStaticUsage"})
 	static void purgeToTarget(@javax.annotation.Nonnull final com.exedio.cope.pattern.DispatcherPurgeProperties properties,@javax.annotation.Nonnull final com.exedio.cope.util.JobContext ctx)
@@ -329,6 +332,9 @@ public final class DispatcherItem extends Item
 		DispatcherItem.toTarget.purge(properties,ctx);
 	}
 
+	/**
+	 * Purges (i.e., deletes) dispatcherItem instances
+	 */
 	@com.exedio.cope.instrument.Generated // customize with @Wrapper(wrap="purge")
 	@java.lang.SuppressWarnings({"RedundantSuppression","TypeParameterExtendsFinalClass","UnnecessarilyQualifiedStaticUsage"})
 	static void purgeToTarget(@javax.annotation.Nonnull final com.exedio.cope.pattern.DispatcherPurgeProperties properties,@javax.annotation.Nonnull final com.exedio.cope.Condition restriction,@javax.annotation.Nonnull final com.exedio.cope.util.JobContext ctx)
