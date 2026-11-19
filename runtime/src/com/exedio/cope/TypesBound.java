@@ -156,29 +156,29 @@ public final class TypesBound
 			Class<?> clazz = javaClass;
 			do
 			{
-			for(final Field field : clazz.getDeclaredFields())
-			{
-				if(field.isSynthetic())
-					continue;
-				if((field.getModifiers()&STATIC_FINAL)!=STATIC_FINAL)
-					continue;
-				if(!Feature.class.isAssignableFrom(field.getType()))
-					continue;
-				if(field.isAnnotationPresent(CopeIgnore.class))
-					continue;
-
-				field.setAccessible(true);
-				final Feature feature = (Feature)field.get(null);
-				if(feature==null)
-					throw new NullPointerException(clazz.getName() + '#' + field.getName());
+				for(final Field field : clazz.getDeclaredFields())
 				{
-					final Field duplicate = result.put(asAbstract(feature), field);
-					if(duplicate!=null)
-						throw new IllegalArgumentException(
-								clazz.getName() + '#' + field.getName() +
-								" is same as #" + duplicate.getName());
+					if(field.isSynthetic())
+						continue;
+					if((field.getModifiers()&STATIC_FINAL)!=STATIC_FINAL)
+						continue;
+					if(!Feature.class.isAssignableFrom(field.getType()))
+						continue;
+					if(field.isAnnotationPresent(CopeIgnore.class))
+						continue;
+
+					field.setAccessible(true);
+					final Feature feature = (Feature)field.get(null);
+					if(feature==null)
+						throw new NullPointerException(clazz.getName() + '#' + field.getName());
+					{
+						final Field duplicate = result.put(asAbstract(feature), field);
+						if(duplicate!=null)
+							throw new IllegalArgumentException(
+									clazz.getName() + '#' + field.getName() +
+									" is same as #" + duplicate.getName());
+					}
 				}
-			}
 
 				clazz = clazz.getSuperclass();
 			}
