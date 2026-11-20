@@ -23,6 +23,7 @@ import static com.exedio.cope.pattern.CaseInsensitiveUniqueField.create;
 import static com.exedio.cope.tojunit.Assert.assertContains;
 import static com.exedio.cope.tojunit.Assert.assertFails;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.exedio.cope.Item;
@@ -68,6 +69,10 @@ public class CaseInsensitiveUniqueFieldTest extends TestWithEnvironment
 		assertEquals("field_lowerCase", columnName(MyItem.field.getLowerCase()));
 		assertEquals(false, MyItem.field.getPristine ().isAnnotationPresent(MysqlExtendedVarchar.class));
 		assertEquals(true,  MyItem.field.getLowerCase().isAnnotationPresent(MysqlExtendedVarchar.class));
+		assertEquals(
+				List.of(MyItem.field.getLowerCase()),
+				MyItem.field.getUniqueConstraint().getFields());
+		assertSame(MyItem.field.getLowerCase().getImplicitUniqueConstraint(), MyItem.field.getUniqueConstraint());
 
 		final MyItem i1 = new MyItem("Alpha");
 		final MyItem i2 = new MyItem("Beta");
