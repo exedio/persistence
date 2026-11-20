@@ -42,9 +42,12 @@ import java.lang.annotation.Annotation;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.NullUnmarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked // TODO annotated @NullUnmarked where nullability depends on mandatory/optional, lacking a generic variable
 @WrapFeature
 public final class CaseInsensitiveUniqueField extends Pattern implements Settable<String>
 {
@@ -54,7 +57,8 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 	}
 
 	private final StringField pristine, lowerCase;
-	private final CheckConstraint unisonNull, unisonCase;
+	private final @Nullable CheckConstraint unisonNull;
+	private final CheckConstraint unisonCase;
 
 	private CaseInsensitiveUniqueField(final StringField pristine)
 	{
@@ -87,7 +91,7 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 		return lowerCase;
 	}
 
-	public CheckConstraint getUnisonNull()
+	public @Nullable CheckConstraint getUnisonNull()
 	{
 		return unisonNull;
 	}
@@ -97,6 +101,7 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 		return unisonCase;
 	}
 
+	@NullUnmarked
 	@Override
 	public SetValue<?>[] execute(final String value, final Item exceptionItem)
 	{
@@ -141,17 +146,19 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 		return exceptions;
 	}
 
+	@NullUnmarked
 	@Wrap(order=10, doc=Wrap.GET_DOC, nullability=NullableIfOptional.class)
-	public String get(@Nonnull final Item item)
+	public String get(@NonNull final Item item)
 	{
 		return pristine.get(item);
 	}
 
+	@NullUnmarked
 	@Wrap(order=20,
 			doc=Wrap.SET_DOC,
 			thrownGetter=InitialExceptionsSettableGetter.class,
 			hide=FinalSettableGetter.class)
-	public void set(@Nonnull final Item item, @Parameter(nullability=NullableIfOptional.class) final String value)
+	public void set(@NonNull final Item item, @Parameter(nullability=NullableIfOptional.class) final String value)
 	{
 		item.set(SetValue.map(this, value));
 	}
@@ -166,8 +173,8 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 			docReturn=Wrap.FOR_RETURN)
 	@Nullable
 	public <P extends Item> P searchUnique(
-			@Nonnull final Class<P> typeClass,
-			@Parameter(doc="shall be equal to field {0}, ignoring case.") @Nonnull final String value)
+			final Class<P> typeClass,
+			@Parameter(doc="shall be equal to field {0}, ignoring case.") final String value)
 	{
 		return lowerCase.searchUnique(typeClass, toLowerCase(value));
 	}
@@ -180,29 +187,28 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 	@Wrap(order=40, name=Wrap.FOR_STRICT_NAME,
 			doc="Finds a {2} by its {0}, ignoring case.",
 			thrown=@Wrap.Thrown(value=IllegalArgumentException.class, doc=Wrap.FOR_STRICT_THROWN))
-	@Nonnull
 	public <P extends Item> P searchUniqueStrict(
-			@Nonnull final Class<P> typeClass,
-			@Parameter(doc="shall be equal to field {0}, ignoring case.") @Nonnull final String value)
+			final Class<P> typeClass,
+			@Parameter(doc="shall be equal to field {0}, ignoring case.") final String value)
 			throws IllegalArgumentException
 	{
 		return lowerCase.searchUniqueStrict(typeClass, toLowerCase(value));
 	}
 
-	public Condition isCaseSensitive(final String value) { return pristine .is(            value ); }
-	public Condition isIgnoreCase   (final String value) { return lowerCase.is(toLowerCase(value)); }
+	@NullUnmarked public Condition isCaseSensitive(final String value) { return pristine .is(            value ); }
+	@NullUnmarked public Condition isIgnoreCase   (final String value) { return lowerCase.is(toLowerCase(value)); }
 
-	public Condition startsWithCaseSensitive(final String value) { return pristine .startsWith(            value ); }
-	public Condition startsWithIgnoreCase   (final String value) { return lowerCase.startsWith(toLowerCase(value)); }
+	@NullUnmarked public Condition startsWithCaseSensitive(final String value) { return pristine .startsWith(            value ); }
+	@NullUnmarked public Condition startsWithIgnoreCase   (final String value) { return lowerCase.startsWith(toLowerCase(value)); }
 
-	public Condition endsWithCaseSensitive(final String value) { return pristine .endsWith(            value ); }
-	public Condition endsWithIgnoreCase   (final String value) { return lowerCase.endsWith(toLowerCase(value)); }
+	@NullUnmarked public Condition endsWithCaseSensitive(final String value) { return pristine .endsWith(            value ); }
+	@NullUnmarked public Condition endsWithIgnoreCase   (final String value) { return lowerCase.endsWith(toLowerCase(value)); }
 
-	public Condition containsCaseSensitive(final String value) { return pristine .contains(            value ); }
-	public Condition containsIgnoreCase   (final String value) { return lowerCase.contains(toLowerCase(value)); }
+	@NullUnmarked public Condition containsCaseSensitive(final String value) { return pristine .contains(            value ); }
+	@NullUnmarked public Condition containsIgnoreCase   (final String value) { return lowerCase.contains(toLowerCase(value)); }
 
 
-	private static String toLowerCase(final String value)
+	private static @Nullable String toLowerCase(final @Nullable String value)
 	{
 		return value!=null ? value.toLowerCase(Locale.ROOT) : null;
 	}
