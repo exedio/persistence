@@ -19,6 +19,7 @@
 package com.exedio.cope.pattern;
 
 import static com.exedio.cope.misc.Conditions.unisonNull;
+import static java.util.Objects.requireNonNull;
 
 import com.exedio.cope.CheckConstraint;
 import com.exedio.cope.Condition;
@@ -62,6 +63,7 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 
 	private CaseInsensitiveUniqueField(final StringField pristine)
 	{
+		requireNonNull(pristine, "pristine");
 		if(pristine.getImplicitUniqueConstraint()!=null)
 			throw new IllegalArgumentException("pristine must not be unique");
 

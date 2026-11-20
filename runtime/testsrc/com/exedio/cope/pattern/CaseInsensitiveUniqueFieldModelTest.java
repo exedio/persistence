@@ -28,6 +28,13 @@ import org.junit.jupiter.api.Test;
 
 public class CaseInsensitiveUniqueFieldModelTest
 {
+	@Test void pristineNull()
+	{
+		assertFails(
+				() -> create(null),
+				NullPointerException.class,
+				"pristine");
+	}
 	@Test void pristineUnique()
 	{
 		final var p = new StringField().unique();
