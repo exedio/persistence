@@ -23,6 +23,7 @@ import static java.util.Objects.requireNonNull;
 
 import com.exedio.cope.CheckConstraint;
 import com.exedio.cope.Condition;
+import com.exedio.cope.FunctionField;
 import com.exedio.cope.Item;
 import com.exedio.cope.MandatoryViolationException;
 import com.exedio.cope.MysqlExtendedVarchar;
@@ -53,9 +54,16 @@ import org.jspecify.annotations.Nullable;
 @WrapFeature
 public final class CaseInsensitiveUniqueField extends Pattern implements Settable<String>
 {
-	public static CaseInsensitiveUniqueField create(final StringField pristine)
+	/**
+	 * Creates a case-insensitive unique field that is unique together with the given fields.
+	 * The case-insensitive field is the first field in the unique constraint, followed by
+	 * {@code uniqueWith} in the given order.
+	 */
+	public static CaseInsensitiveUniqueField create(
+			final StringField pristine,
+			final FunctionField<?>... uniqueWith)
 	{
-		return new CaseInsensitiveUniqueField(pristine);
+		return new CaseInsensitiveUniqueField(pristine, uniqueWith);
 	}
 
 	private final StringField pristine, lowerCase;
@@ -63,19 +71,26 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 	private final CheckConstraint unisonCase;
 	private final UniqueConstraint uniqueConstraint;
 
-	private CaseInsensitiveUniqueField(final StringField pristine)
+	private CaseInsensitiveUniqueField(final StringField pristine, final FunctionField<?>[] uniqueWith)
 	{
 		requireNonNull(pristine, "pristine");
+		requireNonNull(uniqueWith, "uniqueWith");
+		for(final FunctionField<?> field : uniqueWith)
+			requireNonNull(field, "uniqueWith field");
+
 		if(pristine.getImplicitUniqueConstraint()!=null)
 			throw new IllegalArgumentException("pristine must not be unique");
 
 		this.pristine = addSourceFeature(pristine, "pristine", CustomAnnotatedElement.create(CopeSchemaNameElement.getEmpty()));
 		final CharSet charSet = pristine.getCharSet();
-		//noinspection AnonymousInnerClassMayBeStatic
-		this.lowerCase = addSourceFeature(pristine.unique().charSet(
+		StringField lowerCase = pristine.charSet(
 				charSet==null
 				? new CharSet('\u0000', (char)('A'-1), (char)('Z'+1), '\uFFFF')
-				: charSet.remove('A', 'Z')),
+				: charSet.remove('A', 'Z'));
+		if(uniqueWith.length==0)
+			lowerCase = lowerCase.unique();
+		//noinspection AnonymousInnerClassMayBeStatic
+		this.lowerCase = addSourceFeature(lowerCase,
 				"lowerCase",
 				CustomAnnotatedElement.create(new MysqlExtendedVarchar() { @Override public Class<? extends Annotation> annotationType() { return MysqlExtendedVarchar.class; } }));
 		this.unisonNull =
@@ -83,7 +98,17 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 				? null
 				: addSourceFeature(new CheckConstraint(unisonNull(List.of(this.pristine, this.lowerCase))), "unisonNull");
 		this.unisonCase = addSourceFeature(new CheckConstraint(this.pristine.toLowerCase().is(this.lowerCase)), "unisonCase");
-		this.uniqueConstraint = requireNonNull(this.lowerCase.getImplicitUniqueConstraint());
+		if(uniqueWith.length==0)
+		{
+			this.uniqueConstraint = requireNonNull(this.lowerCase.getImplicitUniqueConstraint());
+		}
+		else
+		{
+			final FunctionField<?>[] fields = new FunctionField<?>[uniqueWith.length + 1];
+			fields[0] = this.lowerCase;
+			System.arraycopy(uniqueWith, 0, fields, 1, uniqueWith.length);
+			this.uniqueConstraint = addSourceFeature(UniqueConstraint.create(fields), "unique");
+		}
 	}
 
 	public StringField getPristine()
@@ -107,7 +132,8 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 	}
 
 	/**
-	 * Returns the unique constraint on the lower-case field.
+	 * Returns the unique constraint on the lower-case field and, if supplied to {@link #create(StringField, FunctionField...)},
+	 * the additional fields.
 	 */
 	public UniqueConstraint getUniqueConstraint()
 	{
@@ -178,33 +204,54 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 
 	/**
 	 * Finds an item by its unique fields.
+	 * Additional values must be given in the same order as the additional fields
+	 * supplied to {@link #create(StringField, FunctionField...)}.
 	 * @return null if there is no matching item.
 	 * @throws NullPointerException if value is null.
+	 * @throws IllegalArgumentException if the number of additional values does not match.
 	 */
-	@Wrap(order=30, name=Wrap.FOR_NAME,
-			doc="Finds a {2} by its {0}, ignoring case.",
+	@Wrap(order=30, name=Wrap.FOR_NAME, varargsFeatures=CaseInsensitiveUniqueFieldFeaturesGetter.class,
+			doc="Finds a {2} by its unique fields, ignoring case for {0}.",
 			docReturn=Wrap.FOR_RETURN)
 	@Nullable
 	public <P extends Item> P searchUnique(
 			final Class<P> typeClass,
-			@Parameter(doc="shall be equal to field {0}, ignoring case.") final String value)
+			@Parameter(doc="shall be equal to field {0}, ignoring case.") final String value,
+			final Object... uniqueWithValues)
 	{
+		if(lowerCase.getImplicitUniqueConstraint()==null)
+			return uniqueConstraint.search(typeClass, buildUniqueSearchValues(value, uniqueWithValues));
+
+		if(uniqueWithValues.length!=0)
+			throw new IllegalArgumentException("uniqueWithValues must be empty on " + this);
+
+		// separate branch for unique constraint with just one field allows taking advantage of UniqueCache
 		return lowerCase.searchUnique(typeClass, toLowerCase(value));
 	}
 
 	/**
 	 * Finds an item by its unique fields.
+	 * Additional values must be given in the same order as the additional fields
+	 * supplied to {@link #create(StringField, FunctionField...)}.
 	 * @throws NullPointerException if value is null.
-	 * @throws IllegalArgumentException if there is no matching item.
+	 * @throws IllegalArgumentException if there is no matching item or the number of additional values does not match.
 	 */
-	@Wrap(order=40, name=Wrap.FOR_STRICT_NAME,
-			doc="Finds a {2} by its {0}, ignoring case.",
+	@Wrap(order=40, name=Wrap.FOR_STRICT_NAME, varargsFeatures=CaseInsensitiveUniqueFieldFeaturesGetter.class,
+			doc="Finds a {2} by its unique fields, ignoring case for {0}.",
 			thrown=@Wrap.Thrown(value=IllegalArgumentException.class, doc=Wrap.FOR_STRICT_THROWN))
 	public <P extends Item> P searchUniqueStrict(
 			final Class<P> typeClass,
-			@Parameter(doc="shall be equal to field {0}, ignoring case.") final String value)
+			@Parameter(doc="shall be equal to field {0}, ignoring case.") final String value,
+			final Object... uniqueWithValues)
 			throws IllegalArgumentException
 	{
+		if(lowerCase.getImplicitUniqueConstraint()==null)
+			return uniqueConstraint.searchStrict(typeClass, buildUniqueSearchValues(value, uniqueWithValues));
+
+		if(uniqueWithValues.length!=0)
+			throw new IllegalArgumentException("uniqueWithValues must be empty on " + this);
+
+		// separate branch for unique constraint with just one field allows taking advantage of UniqueCache
 		return lowerCase.searchUniqueStrict(typeClass, toLowerCase(value));
 	}
 
@@ -224,6 +271,21 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 	private static @Nullable String toLowerCase(final @Nullable String value)
 	{
 		return value!=null ? value.toLowerCase(Locale.ROOT) : null;
+	}
+
+	private Object[] buildUniqueSearchValues(final String value, final Object[] uniqueWithValues)
+	{
+		requireNonNull(uniqueWithValues, "uniqueWithValues");
+		final int fieldsSize = uniqueConstraint.getFields().size();
+		if(uniqueWithValues.length!=fieldsSize-1)
+			throw new IllegalArgumentException(
+					"uniqueWithValues must be of length " + (fieldsSize-1) + ", " +
+					"but was " + java.util.Arrays.toString(uniqueWithValues) + " on " + this);
+
+		final Object[] result = new Object[fieldsSize];
+		result[0] = toLowerCase(value);
+		System.arraycopy(uniqueWithValues, 0, result, 1, uniqueWithValues.length);
+		return result;
 	}
 
 	@Serial

@@ -22,6 +22,7 @@ import static com.exedio.cope.pattern.CaseInsensitiveUniqueField.create;
 import static com.exedio.cope.tojunit.Assert.assertFails;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.exedio.cope.FunctionField;
 import com.exedio.cope.StringField;
 import com.exedio.cope.util.CharSet;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,22 @@ public class CaseInsensitiveUniqueFieldModelTest
 				() -> create(null),
 				NullPointerException.class,
 				"pristine");
+	}
+	@Test void uniqueWithNull()
+	{
+		final var p = new StringField().unique();
+		assertFails(
+				() -> create(p, (FunctionField<?>[])null),
+				NullPointerException.class,
+				"uniqueWith");
+	}
+	@Test void uniqueWithNullElement()
+	{
+		final var p = new StringField().unique();
+		assertFails(
+				() -> create(p, new FunctionField<?>[]{null}),
+				NullPointerException.class,
+				"uniqueWith field");
 	}
 	@Test void pristineUnique()
 	{
