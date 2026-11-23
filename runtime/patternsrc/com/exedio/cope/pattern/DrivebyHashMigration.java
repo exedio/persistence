@@ -145,8 +145,7 @@ public final class DrivebyHashMigration extends Pattern implements HashInterface
 	@Override
 	public SetValue<?>[] execute(final String value, final Item exceptionItem)
 	{
-		if(value==null)
-			throw MandatoryViolationException.create(this, exceptionItem);
+		MandatoryViolationException.requireNonNull(value, this, exceptionItem);
 
 		return new SetValue<?>[]{
 				assertSingleton(legacyHash.execute(null,  exceptionItem)),

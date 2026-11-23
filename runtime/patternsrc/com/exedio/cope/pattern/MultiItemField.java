@@ -408,10 +408,10 @@ public final class MultiItemField<E> extends Pattern implements Settable<E>
 	@Override
 	public SetValue<?>[] execute(final E value, final Item exceptionItem)
 	{
-		if(value==null && isMandatory())
+		if(isMandatory())
 		{
 			// avoid CheckViolationException
-			throw MandatoryViolationException.create(this, exceptionItem);
+			MandatoryViolationException.requireNonNull(value, this, exceptionItem);
 		}
 
 		final SetValue<?>[] result = new SetValue<?>[components.size()];

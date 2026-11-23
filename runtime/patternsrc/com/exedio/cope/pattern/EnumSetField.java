@@ -152,8 +152,7 @@ public final class EnumSetField<E extends Enum<E>> extends Pattern implements Se
 	@Override
 	public SetValue<?>[] execute(final Set<E> value, final Item exceptionItem)
 	{
-		if(value==null)
-			throw MandatoryViolationException.create(this, exceptionItem);
+		MandatoryViolationException.requireNonNull(value, this, exceptionItem);
 
 		final E[] elements = elementClass.getEnumConstants();
 		final SetValue<?>[] result = new SetValue<?>[elements.length];

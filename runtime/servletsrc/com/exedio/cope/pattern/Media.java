@@ -552,8 +552,8 @@ public final class Media extends MediaPath implements Settable<Media.Value>, Cop
 		throws IOException
 	{
 		FinalViolationException.check(this, item);
-		if(value==null && !optional)
-			throw MandatoryViolationException.create(this, item);
+		if(!optional)
+			MandatoryViolationException.requireNonNull(value, this, item);
 
 		item.set(execute(value, item));
 	}
