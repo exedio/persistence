@@ -20,7 +20,7 @@ package com.exedio.cope.pattern;
 
 import com.exedio.cope.instrument.BooleanGetter;
 
-final class SupportsPurgeGetter implements BooleanGetter<Dispatcher>
+final class AllowsPurgeGetter implements BooleanGetter<Dispatcher>
 {
 	@Override
 	public boolean get(final Dispatcher feature)
