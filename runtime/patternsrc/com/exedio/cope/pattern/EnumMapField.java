@@ -46,25 +46,27 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+@NullMarked
 @WrapFeature
-public final class EnumMapField<K extends Enum<K>,V> extends Pattern implements Settable<Map<K,V>>, EnumMapFieldInterface<K,V>, Copyable
+public final class EnumMapField<K extends Enum<K>,V extends @Nullable Object> extends Pattern implements Settable<Map<K,V>>, EnumMapFieldInterface<K,V>, Copyable
 {
 	@Serial
 	private static final long serialVersionUID = 1l;
 
 	private final boolean isfinal;
 	private final Class<K> keyClass;
-	private final K fallback;
+	private final @Nullable K fallback;
 	private final FunctionField<V> valueTemplate;
 	private final EnumMap<K, FunctionField<V>> fields;
-	private final FunctionField<V> fallbackField;
+	private final @Nullable FunctionField<V> fallbackField;
 	private final EnumMap<K, V> defaultConstant;
 
 	private EnumMapField(
 			final Class<K> keyClass,
-			final K fallback,
+			final @Nullable K fallback,
 			final FunctionField<V> valueTemplate,
 			final EnumMap<K, V> defaultConstant)
 	{
@@ -95,7 +97,7 @@ public final class EnumMapField<K extends Enum<K>,V> extends Pattern implements 
 		assert fallback==null || fields.get(fallback)==fallbackField;
 	}
 
-	public static <K extends Enum<K>,V> EnumMapField<K,V> create(
+	public static <K extends Enum<K>,V extends @Nullable Object> EnumMapField<K,V> create(
 			final Class<K> keyClass,
 			final FunctionField<V> value)
 	{
@@ -176,8 +178,8 @@ public final class EnumMapField<K extends Enum<K>,V> extends Pattern implements 
 	@Override
 	@Wrap(order=10, doc=Wrap.MAP_GET_DOC, nullability=MapValueNullableIgnoringFallbacks.class)
 	public V get(
-			@Nonnull final Item item,
-			@Nonnull @Parameter(Wrap.MAP_KEY) final K key)
+			final Item item,
+			@Parameter(Wrap.MAP_KEY) final K key)
 	{
 		return field(key).get(item);
 	}
@@ -187,8 +189,8 @@ public final class EnumMapField<K extends Enum<K>,V> extends Pattern implements 
 			doc=Wrap.MAP_SET_DOC,
 			hide=FinalSettableGetter.class)
 	public void set(
-			@Nonnull final Item item,
-			@Nonnull @Parameter(Wrap.MAP_KEY) final K key,
+			final Item item,
+			@Parameter(Wrap.MAP_KEY) final K key,
 			@Parameter(nullability=MapValueNullableIgnoringFallbacks.class) final V value)
 	{
 		FinalViolationException.check(this, item);
@@ -198,8 +200,7 @@ public final class EnumMapField<K extends Enum<K>,V> extends Pattern implements 
 
 	@Override
 	@Wrap(order=110)
-	@Nonnull
-	public Map<K,V> getMap(@Nonnull final Item item)
+	public Map<K,V> getMap(final Item item)
 	{
 		final EnumMap<K,V> result = new EnumMap<>(keyClass);
 		for(final K key : keyClass.getEnumConstants())
@@ -211,7 +212,7 @@ public final class EnumMapField<K extends Enum<K>,V> extends Pattern implements 
 		return Collections.unmodifiableMap(result);
 	}
 
-	static boolean containsKeyNull(@Nonnull final Map<?,?> map)
+	static boolean containsKeyNull(final Map<?,?> map)
 	{
 		try
 		{
@@ -225,7 +226,7 @@ public final class EnumMapField<K extends Enum<K>,V> extends Pattern implements 
 
 	@Override
 	@Wrap(order=120, hide=FinalSettableGetter.class)
-	public void setMap(@Nonnull final Item item, @Nonnull final Map<? extends K,? extends V> map)
+	public void setMap(final Item item, final Map<? extends K,? extends V> map)
 	{
 		FinalViolationException.check(this, item);
 		MandatoryViolationException.requireNonNull(map, this, item);
@@ -258,6 +259,7 @@ public final class EnumMapField<K extends Enum<K>,V> extends Pattern implements 
 	@Override
 	public SetValue<?>[] execute(final Map<K, V> value, final Item exceptionItem)
 	{
+		//noinspection ConstantValue OK: redundant check
 		if(value==null)
 			throw MandatoryViolationException.create(this, exceptionItem);
 
@@ -363,7 +365,7 @@ public final class EnumMapField<K extends Enum<K>,V> extends Pattern implements 
 		return fallback!=null;
 	}
 
-	public K getFallback()
+	public @Nullable K getFallback()
 	{
 		return fallback;
 	}
@@ -373,8 +375,8 @@ public final class EnumMapField<K extends Enum<K>,V> extends Pattern implements 
 			hide=NoFallbacksGetter.class,
 			nullability=MapValueNullable.class)
 	public V getWithFallback(
-			@Nonnull final Item item,
-			@Nonnull @Parameter(Wrap.MAP_KEY) final K key)
+			final Item item,
+			@Parameter(Wrap.MAP_KEY) final K key)
 	{
 		assertFallbacks();
 
@@ -383,12 +385,12 @@ public final class EnumMapField<K extends Enum<K>,V> extends Pattern implements 
 			key==fallback) // shortcut spares second call to get
 			return withoutFallback;
 
+		//noinspection DataFlowIssue OK: fallbackField!=null iff fallback!=null
 		return fallbackField.get(item);
 	}
 
 	@Wrap(order=111, hide=NoFallbacksGetter.class)
-	@Nonnull
-	public Map<K,V> getMapWithFallback(@Nonnull final Item item)
+	public Map<K,V> getMapWithFallback(final Item item)
 	{
 		assertFallbacks();
 

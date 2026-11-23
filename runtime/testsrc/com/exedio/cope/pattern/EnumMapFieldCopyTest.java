@@ -34,6 +34,7 @@ import com.exedio.cope.instrument.Wrapper;
 import com.exedio.cope.instrument.WrapperInitial;
 import com.exedio.cope.instrument.WrapperType;
 import org.junit.jupiter.api.Test;
+import org.jspecify.annotations.Nullable;
 
 public class EnumMapFieldCopyTest extends TestWithEnvironment
 {
@@ -80,7 +81,7 @@ public class EnumMapFieldCopyTest extends TestWithEnvironment
 		private static final StringField field = new StringField().toFinal();
 
 		@Wrapper(wrap={"getMap", "setMap"}, visibility=NONE)
-		private static final EnumMapField<Color,EnumMapFieldCopyValue> map = EnumMapField.create(
+		private static final EnumMapField<Color,@Nullable EnumMapFieldCopyValue> map = EnumMapField.create(
 				Color.class,
 				ItemField.create(EnumMapFieldCopyValue.class).copyTo(field, () -> EnumMapFieldCopyValue.field).optional()
 		);
