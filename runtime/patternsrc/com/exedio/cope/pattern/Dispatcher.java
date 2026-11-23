@@ -722,13 +722,13 @@ public final class Dispatcher extends Pattern
 		this.pending.set(item, pending);
 	}
 
-	@Wrap(order=45, doc="Returns, whether this item is allowed to be purged by {0}.", hide=SupportsPurgeGetter.class)
+	@Wrap(order=45, doc="Returns, whether this item is allowed to be purged by {0}.", hide=AllowsPurgeGetter.class)
 	public boolean isNoPurge(final Item item)
 	{
 		return requireNoPurge().getMandatory(item);
 	}
 
-	@Wrap(order=47, doc="Sets whether this item is allowed to be purged by {0}.", hide=SupportsPurgeGetter.class)
+	@Wrap(order=47, doc="Sets whether this item is allowed to be purged by {0}.", hide=AllowsPurgeGetter.class)
 	public void setNoPurge(
 			final Item item,
 			@Parameter("noPurge") final boolean noPurge)
@@ -1009,7 +1009,7 @@ public final class Dispatcher extends Pattern
 	/**
 	 * @throws IllegalArgumentException if purge is disabled by {@link #withoutPurgeLEGACY()}.
 	 */
-	@Wrap(order=100, doc=PURGE_DOC, hide=SupportsPurgeGetter.class)
+	@Wrap(order=100, doc=PURGE_DOC, hide=AllowsPurgeGetter.class)
 	public void purge(
 			@Parameter("properties") final DispatcherPurgeProperties properties,
 			@Parameter("ctx") final JobContext ctx)
@@ -1022,7 +1022,7 @@ public final class Dispatcher extends Pattern
 	/**
 	 * @throws IllegalArgumentException if purge is disabled by {@link #withoutPurgeLEGACY()}.
 	 */
-	@Wrap(order=110, doc=PURGE_DOC, hide=SupportsPurgeGetter.class)
+	@Wrap(order=110, doc=PURGE_DOC, hide=AllowsPurgeGetter.class)
 	public void purge(
 			@Parameter("properties") final DispatcherPurgeProperties properties,
 			@Parameter("restriction") final Condition restriction,
