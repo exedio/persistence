@@ -7,6 +7,11 @@ omit bug fixes.
 The items are sorted inversely, i.e. the latest items are on top.
 
 --------------------------------------------------------------------------
+* Dispatcher#allowPurge() added.
+	Purging is no longer allowed unless allowPurge is called.
+	This breaks backwards API compatibility, changes default behaviour of Dispatcher.
+	Affects instrumented code.
+
 * VaultFileService properties: key "temp" was renamed to "staging"
 	and changed its default from ".tempVaultFileService" to ".stagingVaultFileService".
 

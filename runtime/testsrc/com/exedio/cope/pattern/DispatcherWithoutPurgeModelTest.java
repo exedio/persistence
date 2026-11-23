@@ -230,8 +230,8 @@ public class DispatcherWithoutPurgeModelTest
 		catch(final IllegalArgumentException e)
 		{
 			assertEquals(
-					"purge has been disabled for Dispatcher DispatcherWithoutPurgeItem.toTarget " +
-					"by method withoutPurge()",
+					"purge hasn't been allowed for Dispatcher DispatcherWithoutPurgeItem.toTarget " +
+					"by method allowPurge()",
 					e.getMessage());
 		}
 	}
