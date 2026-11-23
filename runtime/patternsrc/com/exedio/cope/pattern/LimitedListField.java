@@ -269,8 +269,7 @@ public final class LimitedListField<E> extends AbstractListField<E> implements S
 
 	private void assertValue(final Collection<?> value, final Item exceptionItem)
 	{
-		if(value==null)
-			throw MandatoryViolationException.create(this, exceptionItem);
+		MandatoryViolationException.requireNonNull(value, this, exceptionItem);
 		final int valueSize = value.size();
 		if(valueSize<minimumSize)
 			throw new ListSizeViolationException(this, exceptionItem, true,  valueSize, minimumSize);

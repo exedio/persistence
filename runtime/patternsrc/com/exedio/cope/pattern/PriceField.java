@@ -194,8 +194,8 @@ public final class PriceField extends Pattern implements Settable<Price>, Copyab
 	public void set(@Nonnull final Item item, @Parameter(nullability=NullableIfOptional.class) final Price value)
 	{
 		FinalViolationException.check(this, item);
-		if(value==null && mandatory)
-			throw MandatoryViolationException.create(this, item);
+		if(mandatory)
+			MandatoryViolationException.requireNonNull(value, this, item);
 
 		integer.set(item, Price.store(value));
 	}
@@ -203,8 +203,8 @@ public final class PriceField extends Pattern implements Settable<Price>, Copyab
 	@Override
 	public SetValue<?>[] execute(final Price value, final Item exceptionItem)
 	{
-		if(value==null && mandatory)
-			throw MandatoryViolationException.create(this, exceptionItem);
+		if(mandatory)
+			MandatoryViolationException.requireNonNull(value, this, exceptionItem);
 
 		return new SetValue<?>[]{ SetValue.map(integer, Price.store(value)) };
 	}

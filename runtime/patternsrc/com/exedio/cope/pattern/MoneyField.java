@@ -241,8 +241,8 @@ public final class MoneyField<C extends Money.Currency> extends Pattern implemen
 	@Override
 	public SetValue<?>[] execute(final Money<C> value, final Item exceptionItem)
 	{
-		if(value==null && mandatory)
-			throw MandatoryViolationException.create(this, exceptionItem);
+		if(mandatory)
+			MandatoryViolationException.requireNonNull(value, this, exceptionItem);
 
 		final Price amount = value!=null ? value.amountWithoutCurrency() : null;
 		final SetValue<?>[] array = this.amount.execute(amount, exceptionItem);

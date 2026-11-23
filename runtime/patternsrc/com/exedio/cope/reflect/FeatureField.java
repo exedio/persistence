@@ -286,8 +286,8 @@ public final class FeatureField<E extends Feature> extends Pattern implements Se
 
 	private String executeValue(final E value, final Item exceptionItem)
 	{
-		if(value==null && mandatory)
-			throw MandatoryViolationException.create(this, exceptionItem);
+		if(mandatory)
+			MandatoryViolationException.requireNonNull(value, this, exceptionItem);
 		if(value!=null && !isInstance(value))
 			throw new ClassCastException(
 					"expected a " + valueClass.getName() +
