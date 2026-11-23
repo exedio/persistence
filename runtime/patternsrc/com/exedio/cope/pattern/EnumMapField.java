@@ -257,7 +257,7 @@ public final class EnumMapField<K extends Enum<K>,V extends @Nullable Object> ex
 	}
 
 	@Override
-	public SetValue<?>[] execute(final Map<K, V> value, final Item exceptionItem)
+	public SetValue<?>[] execute(@SuppressWarnings("NullableProblems") /* probably bug in idea */ final Map<K, V> value, final Item exceptionItem)
 	{
 		//noinspection ConstantValue OK: redundant check
 		if(value==null)
