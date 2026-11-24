@@ -19,8 +19,11 @@
 package com.exedio.cope;
 
 import java.util.Set;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
-public interface Settable<E> extends Feature
+@NullMarked
+public interface Settable<E extends @Nullable Object> extends Feature
 {
 	/**
 	 * All implementations of this method should return
