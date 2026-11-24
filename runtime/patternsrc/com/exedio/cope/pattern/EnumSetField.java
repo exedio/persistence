@@ -100,6 +100,7 @@ public final class EnumSetField<E extends Enum<E>> extends Pattern implements Se
 	@Wrap(order=10)
 	public boolean contains(@Nonnull final Item item, @Nonnull @Parameter("element") final E element)
 	{
+		//noinspection DataFlowIssue TODO @NullMarked
 		return field(element).get(item);
 	}
 

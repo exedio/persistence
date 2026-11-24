@@ -34,21 +34,23 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
-public abstract class FunctionField<E> extends Field<E>
+@NullMarked
+public abstract class FunctionField<E extends @Nullable Object> extends Field<E>
 	implements Function<E>, Copyable
 {
 	@Serial
 	private static final long serialVersionUID = 1l;
 
 	final boolean unique;
-	private final UniqueConstraint implicitUniqueConstraint;
-	final CopyFrom[] copyFrom;
-	private final CopyConstraint[] implicitCopyConstraintsFrom;
-	final DefaultSupplier<E> defaultS;
-	private ArrayList<UniqueConstraint> uniqueConstraints;
+	private final @Nullable UniqueConstraint implicitUniqueConstraint;
+	final CopyFrom @Nullable [] copyFrom;
+	private final CopyConstraint @Nullable [] implicitCopyConstraintsFrom;
+	final @Nullable DefaultSupplier<E> defaultS;
+	private @Nullable ArrayList<UniqueConstraint> uniqueConstraints;
 	private boolean isRedundantByCopyConstraint;
 
 	@SuppressWarnings("AssignmentToCollectionOrArrayFieldFromParameter")
@@ -57,8 +59,8 @@ public abstract class FunctionField<E> extends Field<E>
 			final boolean optional,
 			final ValueClass<E> valueClass,
 			final boolean unique,
-			final CopyFrom[] copyFrom,
-			final DefaultSupplier<E> defaultS)
+			final CopyFrom @Nullable [] copyFrom,
+			final @Nullable DefaultSupplier<E> defaultS)
 	{
 		super(isfinal, optional, valueClass);
 		this.unique = unique;
@@ -92,29 +94,30 @@ public abstract class FunctionField<E> extends Field<E>
 
 	public final E getDefaultConstant()
 	{
-		return (defaultS instanceof DefaultConstant) ? ((DefaultConstant<E>)defaultS).value : null;
+		return (defaultS instanceof DefaultConstant) ? ((DefaultConstant<@NonNull E>)defaultS).value : null;
 	}
 
-	final DefaultConstant<E> defaultConstant(final E value)
+	final @Nullable DefaultConstant<@NonNull E> defaultConstant(final E value)
 	{
 		return value!=null ? new DefaultConstant<>(value, null) : null;
 	}
 
-	final DefaultConstant<E> defaultConstantSuspicious(@Nonnull final E value, @Nonnull final String suspicion)
+	final DefaultConstant<@NonNull E> defaultConstantSuspicious(final E value, final String suspicion)
 	{
-		return new DefaultConstant<>(requireNonNull(value), requireNonNull(suspicion));
+		return new DefaultConstant<@NonNull E>(requireNonNull(value), requireNonNull(suspicion));
 	}
 
 	private static final class DefaultConstant<E> extends DefaultSupplier<E>
 	{
 		final E value;
-		final String suspicion;
+		final @Nullable String suspicion;
 
-		DefaultConstant(final E value, final String suspicion)
+		DefaultConstant(final E value, final @Nullable String suspicion)
 		{
 			this.value = value;
 			this.suspicion = suspicion;
 
+			//noinspection ConstantValue OK: redundant check
 			assert value!=null;
 		}
 
@@ -207,7 +210,7 @@ public abstract class FunctionField<E> extends Field<E>
 	{
 		super.mount(type, name, annotationSource);
 
-		if(unique)
+		if(implicitUniqueConstraint!=null)
 			implicitUniqueConstraint.mount(type, name + UniqueConstraint.IMPLICIT_UNIQUE_SUFFIX, null);
 		if(implicitCopyConstraintsFrom!=null)
 			for(final CopyConstraint constraint : implicitCopyConstraintsFrom)
@@ -313,14 +316,14 @@ public abstract class FunctionField<E> extends Field<E>
 
 	@Wrap(order=10, doc=Wrap.GET_DOC, hide=PrimitiveGetter.class, nullability=NullableIfOptional.class)
 	@Override
-	public final E get(@Nonnull final Item item)
+	public final E get(final Item item)
 	{
 		item.type.assertBelongs(this);
 
 		return valueClass.cast(item.getEntity().get(this));
 	}
 
-	final E getMandatoryObject(final Item item)
+	final @NonNull E getMandatoryObject(final Item item)
 	{
 		if(optional)
 			throw new IllegalArgumentException("field " + this + " is not mandatory");
@@ -342,7 +345,7 @@ public abstract class FunctionField<E> extends Field<E>
 			hide={FinalSettableGetter.class, RedundantByCopyConstraintGetter.class, PrimitiveGetter.class},
 			thrownGetter=InitialThrown.class)
 	@Override
-	public final void set(@Nonnull final Item item, @Parameter(nullability=NullableIfOptional.class) final E value)
+	public final void set(final Item item, @Parameter(nullability=NullableIfOptional.class) final E value)
 	{
 		item.set(this, value);
 	}
@@ -374,7 +377,7 @@ public abstract class FunctionField<E> extends Field<E>
 	 * @see #getUniqueConstraints()
 	 * @see #unique()
 	 */
-	public UniqueConstraint getImplicitUniqueConstraint()
+	public @Nullable UniqueConstraint getImplicitUniqueConstraint()
 	{
 		return implicitUniqueConstraint;
 	}
@@ -407,6 +410,7 @@ public abstract class FunctionField<E> extends Field<E>
 
 	final void registerUniqueConstraint(final UniqueConstraint constraint)
 	{
+		//noinspection ConstantValue OK: redundant check
 		if(constraint==null)
 			throw new NullPointerException();
 
@@ -438,7 +442,7 @@ public abstract class FunctionField<E> extends Field<E>
 	 * @return null if there is no matching item.
 	 * @throws NullPointerException if value is null.
 	 */
-	public final Item searchUnique(final E value)
+	public final @Nullable Item searchUnique(final E value)
 	{
 		if(value==null)
 			throw new NullPointerException("cannot search uniquely for null on " + getID());
@@ -457,8 +461,8 @@ public abstract class FunctionField<E> extends Field<E>
 			hide={NonUniqueGetter.class, PrimitiveGetter.class})
 	@Nullable
 	public final <P extends Item> P searchUnique(
-			@Nonnull final Class<P> typeClass,
-			@Parameter(doc=Wrap.FOR_PARAM) @Nonnull final E value)
+			final Class<P> typeClass,
+			@Parameter(doc=Wrap.FOR_PARAM) final E value)
 	{
 		final Type<P> type =
 				requireParentClass(typeClass, "typeClass");
@@ -483,10 +487,9 @@ public abstract class FunctionField<E> extends Field<E>
 			doc=Wrap.FOR_DOC,
 			hide={NonUniqueGetter.class, PrimitiveGetter.class},
 			thrown=@Wrap.Thrown(value=IllegalArgumentException.class, doc=Wrap.FOR_STRICT_THROWN))
-	@Nonnull
 	public final <P extends Item> P searchUniqueStrict(
-			@Nonnull final Class<P> typeClass,
-			@Parameter(doc=Wrap.FOR_PARAM) @Nonnull final E value)
+			final Class<P> typeClass,
+			@Parameter(doc=Wrap.FOR_PARAM) final E value)
 		throws IllegalArgumentException
 	{
 		final Type<P> type =

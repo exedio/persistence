@@ -259,6 +259,7 @@ public final class Schedule extends Pattern
 	@Nonnull
 	public Interval getInterval(@Nonnull final Item item)
 	{
+		//noinspection DataFlowIssue TODO @NullMarked
 		return this.interval.get(item);
 	}
 
@@ -318,6 +319,7 @@ public final class Schedule extends Pattern
 			tx.commit();
 		}
 
+		//noinspection DataFlowIssue TODO @NullMarked
 		ZonedDateTime current = interval.toFrom(ZonedDateTime.ofInstant(now.minus(DELAY), zoneId));
 		Instant currentInstant = current.toInstant();
 		assert !currentInstant.isAfter(now);

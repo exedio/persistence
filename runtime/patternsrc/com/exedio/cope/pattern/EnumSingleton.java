@@ -100,6 +100,7 @@ public final class EnumSingleton<E extends Enum<E>> extends Pattern implements S
 	@Nonnull
 	public E get(final Item item)
 	{
+		//noinspection DataFlowIssue TODO @NullMarked
 		return once.get(item);
 	}
 

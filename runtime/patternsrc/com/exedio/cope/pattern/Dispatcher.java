@@ -856,7 +856,7 @@ public final class Dispatcher extends Pattern
 
 	private final class RunType
 	{
-		final ItemField<? extends Item> parent; // 'extends Item' prevents nullability warning in RunType#getParent
+		final ItemField<? extends Item> parent; // 'extends Item' prevents nullability warning in RunType#getParent TODO @NullMarked
 		final DateField date = new DateField().toFinal();
 		final PartOf<?> runs;
 		final LongField elapsed = new LongField().toFinal().min(0);
@@ -952,11 +952,13 @@ public final class Dispatcher extends Pattern
 
 		public Item getParent()
 		{
+			//noinspection DataFlowIssue TODO @NullMarked
 			return type().parent.get(this);
 		}
 
 		public Date getDate()
 		{
+			//noinspection DataFlowIssue TODO @NullMarked
 			return type().date.get(this);
 		}
 
@@ -977,6 +979,7 @@ public final class Dispatcher extends Pattern
 
 		public Result getResult()
 		{
+			//noinspection DataFlowIssue TODO @NullMarked
 			return type().result.get(this);
 		}
 
