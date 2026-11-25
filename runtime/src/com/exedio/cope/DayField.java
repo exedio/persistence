@@ -278,7 +278,7 @@ public final class DayField extends FunctionField<Day>
 	}
 
 	@Override
-	void checkNotNull(final Day value, final Item exceptionItem)
+	void checkNonNull(final Day value, final Item exceptionItem)
 	{
 		//noinspection DataFlowIssue TODO @NullMarked
 		if(value.compareTo(minimum)<0)

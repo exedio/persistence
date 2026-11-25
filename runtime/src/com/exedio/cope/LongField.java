@@ -359,7 +359,7 @@ public final class LongField extends NumberField<Long>
 	}
 
 	@Override
-	void checkNotNull(final Long value, final Item exceptionItem)
+	void checkNonNull(final Long value, final Item exceptionItem)
 	{
 		final long valuePrimitive = value;
 		if(valuePrimitive<minimum)

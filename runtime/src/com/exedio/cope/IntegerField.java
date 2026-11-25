@@ -480,7 +480,7 @@ public final class IntegerField extends NumberField<Integer>
 	}
 
 	@Override
-	void checkNotNull(final Integer value, final Item exceptionItem)
+	void checkNonNull(final Integer value, final Item exceptionItem)
 	{
 		final int valuePrimitive = value;
 		if(valuePrimitive<minimum)

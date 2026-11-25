@@ -184,7 +184,7 @@ public abstract class Field<E extends @Nullable Object> extends AbstractFeature 
 						" for " + this + '.');
 			}
 
-			checkNotNull(valueClass.cast(value), exceptionItem);
+			checkNonNull(valueClass.cast(value), exceptionItem);
 		}
 	}
 
@@ -196,7 +196,7 @@ public abstract class Field<E extends @Nullable Object> extends AbstractFeature 
 	 * @param value used in subclasses
 	 * @param exceptionItem used in subclasses
 	 */
-	void checkNotNull(final E value, final @Nullable Item exceptionItem)
+	void checkNonNull(final E value, final @Nullable Item exceptionItem)
 		throws
 			StringLengthViolationException
 	{
