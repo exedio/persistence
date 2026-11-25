@@ -131,7 +131,7 @@ public class DatePrecisionModelTest
 	{
 		try
 		{
-			field.checkNotNull(wrong, null);
+			field.checkNonNull(wrong, null);
 			fail();
 		}
 		catch(final DatePrecisionViolationException e)
@@ -159,6 +159,6 @@ public class DatePrecisionModelTest
 			final DateField field,
 			final Date ok)
 	{
-		field.checkNotNull(ok, null);
+		field.checkNonNull(ok, null);
 	}
 }

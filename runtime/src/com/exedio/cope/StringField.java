@@ -343,7 +343,7 @@ public final class StringField extends FunctionField<String>
 	}
 
 	@Override
-	void checkNotNull(final String value, final Item exceptionItem)
+	void checkNonNull(final String value, final Item exceptionItem)
 		throws
 			StringLengthViolationException, StringCharSetViolationException
 	{

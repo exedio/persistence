@@ -263,7 +263,7 @@ public final class DoubleField extends NumberField<Double>
 	}
 
 	@Override
-	void checkNotNull(final Double value, final Item exceptionItem)
+	void checkNonNull(final Double value, final Item exceptionItem)
 	{
 		final double valuePrimitive = value;
 

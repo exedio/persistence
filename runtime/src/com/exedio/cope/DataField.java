@@ -519,7 +519,7 @@ public final class DataField extends Field<DataField.Value>
 	}
 
 	@Override
-	void checkNotNull(final Value value, final Item exceptionItem)
+	void checkNonNull(final Value value, final Item exceptionItem)
 	{
 		//noinspection DataFlowIssue TODO @NullMarked
 		final long lengthIfKnown = value.estimateLength();
