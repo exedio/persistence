@@ -280,6 +280,7 @@ public final class DayField extends FunctionField<Day>
 	@Override
 	void checkNotNull(final Day value, final Item exceptionItem)
 	{
+		//noinspection DataFlowIssue TODO @NullMarked
 		if(value.compareTo(minimum)<0)
 			throw new DayRangeViolationException(this, exceptionItem, value, minimum);
 		if(value.compareTo(maximum)>0)

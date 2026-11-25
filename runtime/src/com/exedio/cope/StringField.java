@@ -347,6 +347,7 @@ public final class StringField extends FunctionField<String>
 		throws
 			StringLengthViolationException, StringCharSetViolationException
 	{
+		//noinspection DataFlowIssue TODO @NullMarked
 		final int length = value.length();
 		if(length<minimumLength||length>maximumLength)
 			throw new StringLengthViolationException(this, exceptionItem, value);

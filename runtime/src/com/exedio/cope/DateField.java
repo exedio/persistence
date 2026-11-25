@@ -503,6 +503,7 @@ public final class DateField extends FunctionField<Date>
 	@Override
 	void checkNotNull(final Date value, final Item exceptionItem)
 	{
+		//noinspection DataFlowIssue TODO @NullMarked
 		final long valueMillis = value.getTime();
 		if(valueMillis<minimum)
 			throw new DateRangeViolationException(this, exceptionItem, valueMillis, true, minimum);
