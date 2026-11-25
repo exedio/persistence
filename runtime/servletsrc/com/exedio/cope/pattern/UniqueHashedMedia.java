@@ -249,6 +249,7 @@ public final class UniqueHashedMedia extends Pattern implements Settable<Value>,
 	@Nonnull
 	public String getHash(@Nonnull final Item item)
 	{
+		//noinspection DataFlowIssue TODO @NullMarked
 		return hash.get(item);
 	}
 

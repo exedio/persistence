@@ -305,6 +305,7 @@ public final class PasswordRecovery extends Pattern
 
 		public long getSecret()
 		{
+			//noinspection DataFlowIssue TODO @NullMarked
 			return getPattern().secret.get(this);
 		}
 

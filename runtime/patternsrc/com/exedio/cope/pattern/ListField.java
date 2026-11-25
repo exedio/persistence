@@ -395,6 +395,7 @@ public final class ListField<E> extends AbstractListField<E> implements Copyable
 			else
 			{
 				final Entry entry = actual.next();
+				//noinspection DataFlowIssue TODO @NullMarked
 				final int currentOrder = this.order.get(entry);
 				assert order<=currentOrder : String.valueOf(order) + '/' + currentOrder;
 				order = currentOrder;
