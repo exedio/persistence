@@ -519,12 +519,12 @@ public final class DataField extends Field<DataField.Value>
 	}
 
 	@Override
-	void checkNotNull(final Value value, final Item item)
+	void checkNotNull(final Value value, final Item exceptionItem)
 	{
 		//noinspection DataFlowIssue TODO @NullMarked
 		final long lengthIfKnown = value.estimateLength();
 		if(lengthIfKnown>maximumLength)
-			throw new DataLengthViolationException(this, item, lengthIfKnown, true);
+			throw new DataLengthViolationException(this, exceptionItem, lengthIfKnown, true);
 	}
 
 	DataLengthViolationOutputStream wrap(final OutputStream back, final Item exceptionItem)
