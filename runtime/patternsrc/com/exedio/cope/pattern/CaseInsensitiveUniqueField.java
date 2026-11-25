@@ -30,6 +30,7 @@ import com.exedio.cope.Pattern;
 import com.exedio.cope.SetValue;
 import com.exedio.cope.Settable;
 import com.exedio.cope.StringField;
+import com.exedio.cope.UniqueConstraint;
 import com.exedio.cope.instrument.Parameter;
 import com.exedio.cope.instrument.Wrap;
 import com.exedio.cope.instrument.WrapFeature;
@@ -60,6 +61,7 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 	private final StringField pristine, lowerCase;
 	private final @Nullable CheckConstraint unisonNull;
 	private final CheckConstraint unisonCase;
+	private final UniqueConstraint uniqueConstraint;
 
 	private CaseInsensitiveUniqueField(final StringField pristine)
 	{
@@ -81,6 +83,7 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 				? null
 				: addSourceFeature(new CheckConstraint(unisonNull(List.of(this.pristine, this.lowerCase))), "unisonNull");
 		this.unisonCase = addSourceFeature(new CheckConstraint(this.pristine.toLowerCase().is(this.lowerCase)), "unisonCase");
+		this.uniqueConstraint = requireNonNull(this.lowerCase.getImplicitUniqueConstraint());
 	}
 
 	public StringField getPristine()
@@ -101,6 +104,14 @@ public final class CaseInsensitiveUniqueField extends Pattern implements Settabl
 	public CheckConstraint getUnisonCase()
 	{
 		return unisonCase;
+	}
+
+	/**
+	 * Returns the unique constraint on the lower-case field.
+	 */
+	public UniqueConstraint getUniqueConstraint()
+	{
+		return uniqueConstraint;
 	}
 
 	@NullUnmarked
