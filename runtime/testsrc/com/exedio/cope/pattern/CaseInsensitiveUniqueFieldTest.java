@@ -130,6 +130,14 @@ public class CaseInsensitiveUniqueFieldTest extends TestWithEnvironment
 				() -> MyItem.forFieldStrict(null),
 				NullPointerException.class,
 				"cannot search uniquely for null on MyItem.field-lowerCase");
+		assertFails(
+				() -> MyItem.field.searchUnique(MyItem.class, "alpha", "more"),
+				IllegalArgumentException.class,
+				"uniqueWithValues must be empty on MyItem.field");
+		assertFails(
+				() -> MyItem.field.searchUniqueStrict(MyItem.class, "alpha", "more"),
+				IllegalArgumentException.class,
+				"uniqueWithValues must be empty on MyItem.field");
 
 		assertEquals(List.of(i1), MyItem.TYPE.search(MyItem.field.isIgnoreCase("Alpha")));
 		assertEquals(List.of(i1), MyItem.TYPE.search(MyItem.field.isIgnoreCase("alpha")));
@@ -305,7 +313,7 @@ public class CaseInsensitiveUniqueFieldTest extends TestWithEnvironment
 		}
 
 		/**
-		 * Finds a myItem by its {@link #field}, ignoring case.
+		 * Finds a myItem by its unique fields, ignoring case for {@link #field}.
 		 * @param field shall be equal to field {@link #field}, ignoring case.
 		 * @return null if there is no matching item.
 		 */
@@ -318,7 +326,7 @@ public class CaseInsensitiveUniqueFieldTest extends TestWithEnvironment
 		}
 
 		/**
-		 * Finds a myItem by its {@link #field}, ignoring case.
+		 * Finds a myItem by its unique fields, ignoring case for {@link #field}.
 		 * @param field shall be equal to field {@link #field}, ignoring case.
 		 * @throws java.lang.IllegalArgumentException if there is no matching item.
 		 */
