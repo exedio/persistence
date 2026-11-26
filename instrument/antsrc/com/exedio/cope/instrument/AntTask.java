@@ -86,7 +86,7 @@ public final class AntTask extends Task
 
 	public void setVerify(final boolean value)
 	{
-		params.verify = value;
+		params.verify.set(value);
 	}
 
 	public void setEncoding(final String value)

@@ -40,7 +40,7 @@ final class Params
 	List<File> sourceDirectories;
 	/** in {@link #sourceDirectories}, the files to look at for understanding source code, but not instrument */
 	List<File> ignoreFiles;
-	boolean verify = false;
+	final VerifyParam verify = new VerifyParam();
 	Charset charset = StandardCharsets.UTF_8;
 	private final List<Method> generateDeprecateds = new ArrayList<>();
 	private final List<Method> disabledWraps = new ArrayList<>();
