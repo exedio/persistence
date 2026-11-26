@@ -51,10 +51,8 @@ final class Main
 			return;
 		}
 
-		if(params.verify)
+		if(params.verify.isSetAndLog())
 		{
-			System.out.println("Instrumenting in verify mode.");
-
 			if(params.introCommentOneTime!=null)
 				throw new HumanReadableException(
 						"Parameter introCommentOneTime is forbidden in verify mode. " +

@@ -67,7 +67,7 @@ final class InstrumentorWriteProcessor extends JavacProcessor
 
 				if(! javaFile.inputEqual(buffer, params.charset))
 				{
-					if(params.verify)
+					if(params.verify.isSet())
 					{
 						foundNotYetInstrumented = true;
 						processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, "not yet instrumented", javaFile.getRootClass().sourceLocation);
