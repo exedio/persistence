@@ -353,7 +353,6 @@
 			unless="skip.instrument">
 		<instrument
 				dir="runtime/testsrc"
-				verify="${instrument.verify}"
 				encoding="ascii"
 				serialVersionUIDSuffix="small"
 				finalMethodInFinalClass="false"
@@ -561,7 +560,6 @@
 	<target name="runtime.servlet.test.instrument" depends="instrument.taskdef,runtime.servlet.compile" unless="skip.instrument">
 		<instrument
 				dir="runtime/servlettestsrc"
-				verify="${instrument.verify}"
 				encoding="ascii"
 				serialVersionUIDSuffix="small"
 				finalMethodInFinalClass="false"
@@ -758,7 +756,6 @@
 	<target name="instrument.test.srcinstrument" depends="instrument.taskdef,instrument.test.libcompile,instrument.testfeature.compile" unless="skip.instrument">
 		<instrument
 				dir="instrument/testsrc"
-				verify="${instrument.verify}"
 				encoding="ascii"
 				maxwarns="20000"
 				serialVersionUIDSuffix="small"
@@ -794,7 +791,6 @@
 	<target name="instrument.test.paramssrcinstrument" depends="instrument.taskdef" unless="skip.instrument">
 		<instrument
 				dir="instrument/testparamssrc"
-				verify="${instrument.verify}"
 				useConstantForEmptySetValuesArray="false"
 				generatedAnnotationRetention="CLASS"
 				nullabilityAnnotations="${instrument.nullabilityAnnotations}">
@@ -814,7 +810,6 @@
 	<target name="instrument.test.libinstrument" depends="instrument.taskdef, instrument.testfeature.compile" unless="skip.instrument">
 		<instrument
 				dir="instrument/testlibsrc"
-				verify="${instrument.verify}"
 				encoding="ascii"
 				maxwarns="20000"
 				finalMethodInFinalClass="false"

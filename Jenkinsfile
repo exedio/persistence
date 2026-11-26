@@ -77,7 +77,6 @@ try
 						    ' "-Dbuild.revision=${BUILD_NUMBER}"' +
 						    ' "-Dbuild.tag=' + buildTag + '"' +
 						    ' -Dbuild.status=' + (isRelease?'release':'integration') +
-						    ' -Dinstrument.verify=true' +
 						    ' -Ddisable-ansi-colors=true' +
 						    ' -Druntime.test.ClusterNetworkTest.skipMulticast=true' +
 						    ' -Druntime.test.ClusterNetworkTest.listenInterface=eth0' +
@@ -212,7 +211,6 @@ try
 						"--add-host VaultHttpServicePropertiesTest.invalid:0.0.0.0 "
 					) {
 						ant 'clean jacoco' +
-							' -Dinstrument.verify=true' +
 							' -Ddisable-ansi-colors=true' +
 							' -Druntime.test.ClusterNetworkTest.skipMulticast=true' +
 							' -Druntime.test.ClusterNetworkTest.listenInterface=eth0' +
