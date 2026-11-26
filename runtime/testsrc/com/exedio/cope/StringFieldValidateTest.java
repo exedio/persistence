@@ -22,6 +22,7 @@ import static com.exedio.cope.tojunit.Assert.assertFails;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.exedio.cope.instrument.WrapInterim;
 import com.exedio.cope.instrument.Wrapper;
@@ -95,6 +96,8 @@ public class StringFieldValidateTest extends TestWithEnvironment
 				@NonNull final Field<String> field)
 		{
 			assertNotNull(value);
+			assertNotNull(field);
+			assertTrue(field.getType().getModel().hasCurrentTransaction());
 			return value.contains("FAIL")
 					? new MyException(value, exceptionItem, field)
 					: null;
