@@ -92,8 +92,8 @@ public final class Count implements NumberFunction<Integer>
 	@Override
 	public void check(@SuppressWarnings("ClassEscapesDefinedScope") final TC tc, final Join join)
 	{
-		// TODO
-		// probably: nothing to do here, since there are no sources
+		if(source!=null)
+			source.check(tc, join);
 	}
 
 	@Override
