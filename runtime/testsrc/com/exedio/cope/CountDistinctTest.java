@@ -1,12 +1,9 @@
 package com.exedio.cope;
 
 import static com.exedio.cope.tojunit.Assert.assertContains;
-import static com.exedio.cope.tojunit.Assert.assertFails;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.exedio.cope.instrument.WrapperType;
-import com.exedio.dsmf.SQLRuntimeException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -56,13 +53,7 @@ class CountDistinctTest extends TestWithEnvironment
 		new SimpleItem().setParentField(3);
 		new SimpleItem().setParentField(3);
 		assertEquals(List.of(2), new Query<>(ParentItem.parentField.count()).search());
-		assumeTrue(mysql||hsqldb); // temporary only, don't bother for other
-		assertFails( // TODO should not fail
-				() -> new Query<>(ParentItem.parentField.count(), SimpleItem.TYPE, Condition.ofTrue()).search(),
-				SQLRuntimeException.class,
-				mysql ? "SELECT COUNT(`ParentItem`.`parentField`) FROM `SimpleItem`"
-						 : "SELECT COUNT(\"ParentItem\".\"parentField\") FROM \"SimpleItem\""
-		);
+		assertEquals(List.of(2), new Query<>(ParentItem.parentField.count(), SimpleItem.TYPE, Condition.ofTrue()).search());
 	}
 
 	@Test
