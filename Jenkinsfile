@@ -16,9 +16,9 @@ String idea = '2026.2-PATCHED'
 @Field
 String ideaSHA256 = '3b273e8aee94c28975da8ba8ecb057ae5006e03f13e62e93ef22a0693dd24954'
 @Field
-String databaseMysql80 = '8.0.36'
+String databaseMysql80 = '8.0.45'
 @Field
-String databaseMysql84 = '8.4.8'
+String databaseMysql84 = '8.4.11'
 @Field
 String databaseMysql97 = '9.7.4'
 @Field
